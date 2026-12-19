@@ -1,0 +1,3645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rontala Family Tree — Beginner-Friendly Family Guide &amp; Visual Tree</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-glass: rgba(255, 255, 255, 0.95);
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --marriage: #db2777;
+      --marriage-bg: #fdf2f8;
+      --sibling: #0284c7;
+      --sibling-bg: #e0f2fe;
+      --shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 18px 46px rgba(15, 23, 42, 0.14);
+      --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.mode-tree {
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    body.mode-guide {
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #059669);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 205px;
+      padding: 7px 10px 7px 31px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus {
+      background: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 290px;
+      max-height: 300px;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      z-index: 80;
+    }
+    .search-dropdown.open { display: block; }
+    .search-item {
+      padding: 8px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: #f8fafc; }
+    .search-item strong { font-size: 12.5px; color: var(--text); }
+    .search-item span { font-size: 11px; color: var(--muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn.active { background: #eef2ff; border-color: #818cf8; color: #3730a3; }
+    .btn.primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .btn.primary:hover { background: #4338ca; }
+    .btn.pink.active { background: var(--marriage-bg); border-color: #f472b6; color: #9d174d; }
+    .btn.danger { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+    .btn.danger:hover { background: #ffe4e6; }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 8px; }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .zoom-group button {
+      border: none;
+      background: transparent;
+      padding: 7px 9px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .zoom-group button:hover { background: #f1f5f9; }
+    .zoom-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 0 5px;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .tree-only { display: none; }
+    body.mode-tree .tree-only { display: inline-flex; }
+
+    /* Edit Ribbon */
+    .edit-ribbon {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 48;
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #fff;
+      border: 1.5px solid #818cf8;
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      max-width: calc(100vw - 24px);
+    }
+    .edit-ribbon.open { display: flex; }
+    .edit-ribbon-note { font-size: 11.5px; color: #3730a3; font-weight: 700; }
+
+    /* ============================================================
+       GUIDE MODE (BEGINNER & MOBILE-FRIENDLY VIEW)
+       ============================================================ */
+    #guide-view {
+      display: none;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 84px 16px 110px;
+    }
+    body.mode-guide #guide-view { display: block; }
+    body.has-edit-ribbon.mode-guide #guide-view { padding-top: 132px; }
+
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    .hero-desc {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.55;
+    }
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pillar-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .pillar-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .pillar-btn.active { border-color: var(--accent); background: #eef2ff; }
+    .pillar-btn strong { display: block; font-size: 13.5px; color: var(--text); margin-bottom: 3px; }
+    .pillar-btn span { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+    /* Visual Reading Key inside Hero */
+    .visual-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: #334155;
+    }
+    .vk-item { display: inline-flex; align-items: center; gap: 7px; }
+    .vk-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Filter & Action Bar in Guide */
+    .guide-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    /* Relationship Finder Box */
+    .rel-finder {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 18px;
+    }
+    .rel-finder-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 10px;
+    }
+    .rel-field {
+      flex: 1 1 210px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rel-field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .rel-field select {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 13px;
+      background: #f8fafc;
+      color: var(--text);
+    }
+    .rel-result {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .rel-result.open { display: block; }
+    .rel-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .rel-step-chip {
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+    }
+    .rel-arrow {
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 600;
+      padding: 2px 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+
+    /* Nested Family Cards in Guide Mode */
+    .guide-tree-root {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .family-node-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .couple-card {
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      box-shadow: var(--shadow-xs);
+      transition: box-shadow 0.15s, border-color 0.15s;
+      position: relative;
+    }
+    .couple-card:hover { box-shadow: var(--shadow-sm); }
+    .couple-card.spotlight {
+      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.35), var(--shadow-md);
+      border-color: var(--marriage) !important;
+    }
+
+    .card-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .person-box {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+    }
+    .person-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .person-name.unnamed {
+      font-style: italic;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .gen-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      opacity: 0.9;
+    }
+    .note-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid #cbd5e1;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .spouses-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.45);
+    }
+    .spouse-pill-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+    .spouse-role {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #9d174d;
+      background: #fce7f3;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .sibling-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--sibling-bg);
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .marriage-jump-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--marriage-bg);
+      color: #9d174d;
+      border: 1px solid #f472b6;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .marriage-jump-btn:hover { background: #fce7f3; }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .expand-children-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .expand-children-btn:hover { background: #f1f5f9; }
+
+    .children-tray {
+      margin-left: 20px;
+      padding-left: 16px;
+      border-left: 3px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .branch-subhead {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      width: fit-content;
+    }
+
+    /* ============================================================
+       VISUAL TREE MODE (SVG)
+       ============================================================ */
+    #viewport {
+      display: none;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body.mode-tree #viewport { display: block; }
+    #viewport.grabbing { cursor: grabbing; }
+    #tree-svg { width: 100%; height: 100%; display: block; touch-action: none; }
+
+    .node-group { cursor: pointer; transition: opacity 0.2s ease; }
+    .node-group.dimmed { opacity: 0.18; }
+    .node-group:hover .couple-frame { stroke-width: 2px; }
+    .node-group.selected .primary-rect { stroke-width: 2.8px; }
+
+    .edge-parent {
+      fill: none;
+      stroke: #64748b;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity 0.2s ease;
+    }
+    .edge-parent.dimmed { opacity: 0.15; }
+
+    .edge-marriage-inner {
+      fill: none;
+      stroke: #db2777;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .edge-sibling {
+      fill: none;
+      stroke: #0284c7;
+      stroke-width: 2.3;
+      stroke-dasharray: 6 3;
+      stroke-linecap: round;
+    }
+
+    .edge-marriage-cross {
+      fill: none;
+      stroke: #db2777;
+      stroke-width: 2.1;
+      stroke-dasharray: 6 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.85;
+      cursor: pointer;
+    }
+    .edge-marriage-cross:hover, .edge-marriage-cross.highlighted {
+      opacity: 1;
+      stroke-width: 3.3;
+    }
+    .edge-marriage-cross.dimmed { opacity: 0.12; }
+
+    .svg-pill-btn { cursor: pointer; }
+    .svg-pill-btn:hover rect { filter: brightness(0.95); }
+
+    /* Bottom Legend & Plain-English Summary Bar */
+    .bottom-dock {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 42;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .summary-banner {
+      pointer-events: auto;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 13px;
+      box-shadow: var(--shadow-lg);
+      max-width: 960px;
+      width: 100%;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .summary-banner.open { display: flex; }
+    .summary-banner strong { color: #fff; }
+    .summary-banner .muted { color: #94a3b8; }
+
+    .legend-bar {
+      pointer-events: auto;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      max-width: 100%;
+    }
+    body.mode-tree .legend-bar { display: flex; }
+    .gen-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+    }
+    .gen-pill.selected { box-shadow: 0 0 0 2px #0f172a; }
+    .gen-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .legend-sep { width: 1px; height: 18px; background: var(--border); }
+    .line-sample {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    /* Side Drawer */
+    .drawer {
+      position: fixed;
+      top: 76px;
+      right: 12px;
+      bottom: 68px;
+      width: 365px;
+      max-width: calc(100vw - 24px);
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer.open { display: flex; }
+    .drawer-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-header h3 { margin: 0; font-size: 14.5px; font-weight: 800; }
+    .drawer-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 6px 12px 0;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .tab-btn {
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      border: none;
+      background: transparent;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .drawer-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #fff;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .chip {
+      display: inline-flex;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .chip.amber { background: #fef3c7; color: #92400e; }
+    .link-card {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .link-card:hover { border-color: var(--marriage); }
+    .link-card strong { font-size: 12.5px; display: block; margin-bottom: 3px; }
+    .link-card span { font-size: 11.5px; color: var(--muted); display: block; line-height: 1.4; }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 820px) {
+      .brand-sub { display: none; }
+      .search-input { width: 145px; }
+      .children-tray { margin-left: 10px; padding-left: 10px; }
+    }
+  </style>
+</head>
+<body class="mode-tree">
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/>
+          <path d="M12 7.5V12M12 12H6V15.5M12 12H18V15.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Rontala Family Tree</div>
+        <div class="brand-sub" id="stats-label">Easy Family Guide &amp; Visual Diagram</div>
+      </div>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="View Mode">
+      <button id="mode-tree-btn" class="mode-btn active" role="tab">Visual Tree Diagram</button>
+      <button id="mode-guide-btn" class="mode-btn" role="tab">Simple Family Guide</button>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="search-input" class="search-input" type="text" placeholder="Search name or spouse..." autocomplete="off" />
+        <div id="search-dropdown" class="search-dropdown"></div>
+      </div>
+
+      <button id="btn-expand-all" class="btn tree-only" title="Expand or collapse branches in Visual Tree">Expand All</button>
+      <button id="btn-marriages" class="btn pink tree-only" title="Show dashed lines connecting cross-branch marriages">Marriage Lines</button>
+
+      <div class="zoom-group tree-only">
+        <button id="btn-zoom-out" title="Zoom out">&minus;</button>
+        <span id="zoom-label" class="zoom-label">100%</span>
+        <button id="btn-zoom-in" title="Zoom in">+</button>
+        <button id="btn-fit" title="Fit visible tree on screen">Fit</button>
+      </div>
+
+      <button id="btn-info" class="btn">5 Marriages &amp; Notes</button>
+      <button id="btn-edit-mode" class="btn">Edit Mode</button>
+    </div>
+  </header>
+
+  <!-- Edit Mode Action Bar -->
+  <div id="edit-ribbon" class="edit-ribbon">
+    <span class="edit-ribbon-note">Edit Mode ON — Click any card to edit or add children</span>
+    <button id="btn-add-marriage-link" class="btn btn-sm">+ Marriage Link</button>
+    <button id="btn-download-html" class="btn btn-sm primary">Download Updated HTML</button>
+    <button id="btn-export-csv" class="btn btn-sm">Export CSV</button>
+    <button id="btn-export-json" class="btn btn-sm">Export JSON</button>
+    <button id="btn-import-json" class="btn btn-sm">Import JSON</button>
+    <button id="btn-reset-data" class="btn btn-sm danger">Reset Draft</button>
+    <input id="file-import" type="file" accept=".json" style="display:none" />
+  </div>
+
+  <!-- BEGINNER GUIDE MODE -->
+  <section id="guide-view">
+    <div class="hero-card">
+      <h1 class="hero-title">Welcome to the Rontala Family Tree</h1>
+      <p class="hero-desc">
+        Everything starts with <strong>Rajaiah Rontala</strong> (who had two wives: <strong>Old Rajamma Rontala</strong> and <strong>New Rajamma Rontala</strong>) and Old Rajamma's brother <strong>Venkataiah</strong>.
+        Tap any branch below to explore, or tap <strong>Visual Tree Diagram</strong> at the top to see the connected chart.
+      </p>
+
+      <div class="pillars-grid" id="pillars-grid">
+        <button class="pillar-btn active" data-branch="all">
+          <strong>All Family Branches</strong>
+          <span>View all 3 connected branches together</span>
+        </button>
+        <button class="pillar-btn" data-branch="old">
+          <strong>1. Old Rajamma Rontala's Family</strong>
+          <span>1st wife of Rajaiah · 5 children (Rajavva, Javaraiah, Komravva, Ilaiah, Pochavva)</span>
+        </button>
+        <button class="pillar-btn" data-branch="new">
+          <strong>2. New Rajamma Rontala's Family</strong>
+          <span>2nd wife of Rajaiah · 4 children (Narsaiah, Saraiah, Narsavva, Raja Mogili)</span>
+        </button>
+        <button class="pillar-btn" data-branch="venk">
+          <strong>3. Venkataiah's Family</strong>
+          <span>Old Rajamma's brother · 8 children (connected via Kamalavva &amp; Sowjanya)</span>
+        </button>
+      </div>
+
+      <div class="visual-key">
+        <span class="vk-item"><span class="vk-badge" style="background:#fce7f3;color:#9d174d">💍 Wife / Husband</span> Inside the same card = married couple (smaller box below primary name)</span>
+        <span class="vk-item"><span class="vk-badge" style="background:#e2e8f0;color:#1e293b">▼ Children</span> Indented tray / downward arrow = their children</span>
+        <span class="vk-item"><span class="vk-badge" style="background:#e0f2fe;color:#0369a1">◄─ Siblings ─►</span> Same level = brother &amp; sister</span>
+        <span class="vk-item"><span class="vk-badge" style="background:#fdf2f8;color:#9d174d;border:1px solid #f472b6">💍 Married → ↗</span> Click to jump between inter-married branches</span>
+      </div>
+    </div>
+
+    <!-- Relationship Finder -->
+    <div class="rel-finder">
+      <div class="row-between" style="margin-bottom:8px;flex-wrap:wrap">
+        <strong style="font-size:13.5px">How are two family members related?</strong>
+        <button id="btn-toggle-finder" class="btn btn-sm">Hide / Show</button>
+      </div>
+      <div id="rel-finder-body">
+        <div class="rel-finder-row">
+          <div class="rel-field">
+            <label for="rel-person-a">Person 1</label>
+            <select id="rel-person-a"></select>
+          </div>
+          <div class="rel-field">
+            <label for="rel-person-b">Person 2</label>
+            <select id="rel-person-b"></select>
+          </div>
+          <button id="btn-find-rel" class="btn primary">Find Connection</button>
+        </div>
+        <div id="rel-result" class="rel-result"></div>
+      </div>
+    </div>
+
+    <div class="guide-toolbar">
+      <div class="filter-pills" id="guide-gen-legend"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btn-guide-expand-all" class="btn btn-sm">Expand All Branches</button>
+        <button id="btn-guide-collapse-all" class="btn btn-sm">Collapse Branches</button>
+      </div>
+    </div>
+
+    <div id="guide-tree-root" class="guide-tree-root"></div>
+  </section>
+
+  <!-- VISUAL TREE MODE -->
+  <main id="viewport">
+    <svg id="tree-svg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="soft-shadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.06" />
+        </filter>
+        <marker id="arrow-child" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748b" />
+        </marker>
+        <marker id="arrow-sibling-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0284c7" />
+        </marker>
+        <marker id="arrow-sibling-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 9 1.5 L 1.5 5 L 9 8.5 z" fill="#0284c7" />
+        </marker>
+      </defs>
+      <g id="pan-zoom-layer">
+        <g id="edges-layer"></g>
+        <g id="marriages-layer"></g>
+        <g id="nodes-layer"></g>
+      </g>
+    </svg>
+  </main>
+
+  <!-- Bottom Plain-English Summary + Visual Tree Legend -->
+  <div class="bottom-dock">
+    <div id="summary-banner" class="summary-banner">
+      <div id="summary-text"></div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button id="btn-summary-details" class="btn btn-sm">Details / Edit</button>
+        <button id="btn-summary-close" class="btn btn-sm">&times;</button>
+      </div>
+    </div>
+    <footer class="legend-bar" id="legend-bar"></footer>
+  </div>
+
+  <!-- Side Inspector / Editor Drawer -->
+  <aside id="drawer" class="drawer">
+    <div class="drawer-header">
+      <h3 id="drawer-title">Details</h3>
+      <button id="btn-close-drawer" class="btn btn-sm">&times;</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="person">Member</button>
+      <button class="tab-btn" data-tab="marriages">5 Marriages</button>
+      <button class="tab-btn" data-tab="confirm">To Confirm</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Embedded Family Tree Data -->
+  <script id="family-data" type="application/json">
+{
+  "meta": {
+    "title": "Rontala Family Tree",
+    "subtitle": "Descendants of Rajaiah Rontala & Sibling Venkataiah"
+  },
+  "rootOrder": ["venkataiah", "rajaiah"],
+  "nodes": [
+    {
+      "id": "rajaiah",
+      "name": "Rajaiah Rontala",
+      "gender": "M",
+      "gen": 0,
+      "notes": "Root ancestor (two wives)",
+      "marriages": [
+        {
+          "id": "m_rajaiah_1",
+          "spouseName": "Old Rajamma Rontala",
+          "spouseLabel": "1st Wife",
+          "spouseNotes": "Sibling of Venkataiah",
+          "children": ["rajavva_gdk", "javaraiah", "komravva", "ilaiah_son", "pochavva"]
+        },
+        {
+          "id": "m_rajaiah_2",
+          "spouseName": "New Rajamma Rontala",
+          "spouseLabel": "2nd Wife",
+          "spouseNotes": "",
+          "children": ["narsaiah", "saraiah", "narsavva", "raja_mogili"]
+        }
+      ]
+    },
+    {
+      "id": "venkataiah",
+      "name": "Venkataiah",
+      "gender": "M",
+      "gen": 0,
+      "notes": "Brother of Old Rajamma Rontala (8 children)",
+      "marriages": [
+        {
+          "id": "m_venkataiah_1",
+          "spouseName": "",
+          "spouseLabel": "",
+          "children": [
+            "venk_c1",
+            "venk_c2",
+            "venk_c3",
+            "venk_c4",
+            "venk_c5",
+            "venk_c6",
+            "venk_son7",
+            "kamalavva_origin"
+          ]
+        }
+      ]
+    },
+
+    { "id": "venk_c1", "name": "Unnamed", "gender": "U", "gen": 1, "notes": "Venkataiah's child 1", "marriages": [] },
+    { "id": "venk_c2", "name": "Unnamed", "gender": "U", "gen": 1, "notes": "Venkataiah's child 2", "marriages": [] },
+    { "id": "venk_c3", "name": "Unnamed", "gender": "U", "gen": 1, "notes": "Venkataiah's child 3", "marriages": [] },
+    { "id": "venk_c4", "name": "Unnamed", "gender": "U", "gen": 1, "notes": "Venkataiah's child 4", "marriages": [] },
+    { "id": "venk_c5", "name": "Unnamed", "gender": "U", "gen": 1, "notes": "Venkataiah's child 5", "marriages": [] },
+    { "id": "venk_c6", "name": "Unnamed", "gender": "U", "gen": 1, "notes": "Venkataiah's child 6", "marriages": [] },
+    {
+      "id": "venk_son7",
+      "name": "Unnamed",
+      "gender": "M",
+      "gen": 1,
+      "notes": "Venkataiah's 7th son",
+      "marriages": [
+        {
+          "id": "m_venk_son7",
+          "spouseName": "",
+          "spouseLabel": "",
+          "children": ["sowjanya_origin"]
+        }
+      ]
+    },
+    {
+      "id": "sowjanya_origin",
+      "name": "Sowjanya Rontala",
+      "gender": "F",
+      "gen": 2,
+      "notes": "Daughter of Venkataiah's 7th son; married Raju Rontala",
+      "marriages": []
+    },
+    {
+      "id": "kamalavva_origin",
+      "name": "Kamalavva Rontala",
+      "gender": "F",
+      "gen": 1,
+      "notes": "Daughter of Venkataiah; married Raja Mogili Rontala",
+      "marriages": []
+    },
+
+    {
+      "id": "rajavva_gdk",
+      "name": "Rajavva GDK",
+      "gender": "F",
+      "gen": 1,
+      "notes": "1st child of Old Rajamma Rontala",
+      "marriages": [
+        {
+          "id": "m_rajavva",
+          "spouseName": "",
+          "spouseLabel": "",
+          "children": ["sarakka", "sambaiah_gdk", "pochakka", "narsakka", "veeraswamy"]
+        }
+      ]
+    },
+    {
+      "id": "sarakka",
+      "name": "Sarakka",
+      "gender": "F",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_sarakka", "spouseName": "", "spouseLabel": "", "children": ["shankar_sar", "srinu", "prasad", "swapna_sar"] }
+      ]
+    },
+    { "id": "shankar_sar", "name": "Shankar", "gender": "M", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "srinu", "name": "Srinu", "gender": "M", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "prasad", "name": "Prasad", "gender": "M", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "swapna_sar", "name": "Swapna", "gender": "F", "gen": 3, "notes": "", "marriages": [] },
+
+    {
+      "id": "sambaiah_gdk",
+      "name": "Sambaiah",
+      "gender": "M",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_sambaiah_gdk", "spouseName": "", "spouseLabel": "", "children": ["usha", "srujana", "srikanth", "khranthi"] }
+      ]
+    },
+    { "id": "usha", "name": "Usha", "gender": "F", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "srujana", "name": "Srujana", "gender": "F", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "srikanth", "name": "Srikanth", "gender": "M", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "khranthi", "name": "Khranthi", "gender": "U", "gen": 3, "notes": "", "marriages": [] },
+
+    {
+      "id": "pochakka",
+      "name": "Pochakka",
+      "gender": "F",
+      "gen": 2,
+      "notes": "Name to confirm",
+      "marriages": [
+        { "id": "m_pochakka", "spouseName": "", "spouseLabel": "", "children": ["naveen"] }
+      ]
+    },
+    { "id": "naveen", "name": "Naveen", "gender": "M", "gen": 3, "notes": "", "marriages": [] },
+
+    {
+      "id": "narsakka",
+      "name": "Narsakka",
+      "gender": "F",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_narsakka", "spouseName": "", "spouseLabel": "", "children": ["sarita", "kavitha"] }
+      ]
+    },
+    { "id": "sarita", "name": "Sarita", "gender": "F", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "kavitha", "name": "Kavitha", "gender": "F", "gen": 3, "notes": "", "marriages": [] },
+
+    {
+      "id": "veeraswamy",
+      "name": "Veeraswamy",
+      "gender": "M",
+      "gen": 2,
+      "notes": "Married Anita (Narsaiah Rontala's daughter)",
+      "marriages": [
+        { "id": "m_veeraswamy", "spouseName": "Anita", "spouseLabel": "Wife", "children": ["veera_c1", "veera_c2"] }
+      ]
+    },
+    { "id": "veera_c1", "name": "Unnamed", "gender": "U", "gen": 3, "notes": "Confirm (2nd draft notes both 2 unnamed & no children)", "marriages": [] },
+    { "id": "veera_c2", "name": "Unnamed", "gender": "U", "gen": 3, "notes": "Confirm (2nd draft notes both 2 unnamed & no children)", "marriages": [] },
+
+    {
+      "id": "javaraiah",
+      "name": "Javaraiah Rontala",
+      "gender": "M",
+      "gen": 1,
+      "notes": "2nd child of Old Rajamma Rontala (two wives)",
+      "marriages": [
+        { "id": "m_javaraiah_1", "spouseName": "Unnamed", "spouseLabel": "1st Wife", "children": ["raju"] },
+        { "id": "m_javaraiah_2", "spouseName": "Unnamed", "spouseLabel": "2nd Wife", "children": ["ravi", "radhika", "swapna_jav", "chiranjeevi"] }
+      ]
+    },
+    {
+      "id": "raju",
+      "name": "Raju Rontala",
+      "gender": "M",
+      "gen": 2,
+      "notes": "Son of Javaraiah Rontala & 1st Wife; married Sowjanya Rontala",
+      "marriages": [
+        { "id": "m_raju", "spouseName": "Sowjanya Rontala", "spouseLabel": "Wife", "children": ["hardik", "ridhi"] }
+      ]
+    },
+    { "id": "hardik", "name": "Hardik Rontala", "gender": "M", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "ridhi", "name": "Ridhi Rontala", "gender": "F", "gen": 3, "notes": "Unmarried daughter; carries father's surname", "marriages": [] },
+
+    { "id": "ravi", "name": "Ravi Rontala", "gender": "M", "gen": 2, "notes": "Late", "marriages": [] },
+    {
+      "id": "radhika",
+      "name": "Radhika",
+      "gender": "F",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_radhika", "spouseName": "", "spouseLabel": "", "children": ["preeti", "radhika_c2"] }
+      ]
+    },
+    { "id": "preeti", "name": "Preeti", "gender": "F", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "radhika_c2", "name": "Unnamed", "gender": "U", "gen": 3, "notes": "Name not recalled", "marriages": [] },
+
+    {
+      "id": "swapna_jav",
+      "name": "Swapna",
+      "gender": "F",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_swapna_jav", "spouseName": "Sampath (Late)", "spouseLabel": "Husband", "children": ["sandy", "sanvi"] }
+      ]
+    },
+    { "id": "sandy", "name": "Sandy", "gender": "U", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "sanvi", "name": "Sanvi", "gender": "F", "gen": 3, "notes": "", "marriages": [] },
+
+    {
+      "id": "chiranjeevi",
+      "name": "Chiranjeevi Rontala",
+      "gender": "M",
+      "gen": 2,
+      "notes": "Youngest child",
+      "marriages": [
+        { "id": "m_chiranjeevi", "spouseName": "", "spouseLabel": "", "children": ["chiru_c1", "chiru_c2"] }
+      ]
+    },
+    { "id": "chiru_c1", "name": "Unnamed", "gender": "U", "gen": 3, "notes": "Name not provided", "marriages": [] },
+    { "id": "chiru_c2", "name": "Unnamed", "gender": "U", "gen": 3, "notes": "Name not provided", "marriages": [] },
+
+    {
+      "id": "komravva",
+      "name": "Komravva Manda",
+      "gender": "F",
+      "gen": 1,
+      "notes": "3rd child of Old Rajamma Rontala (Manikyapur)",
+      "marriages": [
+        { "id": "m_komravva", "spouseName": "", "spouseLabel": "", "children": ["kumaraswami"] }
+      ]
+    },
+    {
+      "id": "kumaraswami",
+      "name": "Kumaraswami Manda",
+      "gender": "M",
+      "gen": 2,
+      "notes": "Married Devakka (Ilaiah Rontala's daughter)",
+      "marriages": [
+        { "id": "m_kumaraswami", "spouseName": "Devakka", "spouseLabel": "Wife", "children": ["aparna", "vinay", "pranay"] }
+      ]
+    },
+    { "id": "aparna", "name": "Aparna", "gender": "F", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "vinay", "name": "Vinay", "gender": "M", "gen": 3, "notes": "", "marriages": [] },
+    { "id": "pranay", "name": "Pranay", "gender": "M", "gen": 3, "notes": "", "marriages": [] },
+
+    {
+      "id": "ilaiah_son",
+      "name": "Ilaiah Rontala",
+      "gender": "M",
+      "gen": 1,
+      "notes": "4th child of Old Rajamma Rontala (7 children)",
+      "marriages": [
+        { "id": "m_ilaiah_son", "spouseName": "", "spouseLabel": "", "children": ["sambaiah_ila", "nirmala", "dharmaiah", "naga_akka", "prabhakar", "devakka_origin", "kumar"] }
+      ]
+    },
+    { "id": "sambaiah_ila", "name": "Sambaiah Rontala", "gender": "M", "gen": 2, "notes": "No descendants specified", "marriages": [] },
+
+    {
+      "id": "nirmala",
+      "name": "Nirmala",
+      "gender": "F",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_nirmala", "spouseName": "", "spouseLabel": "", "children": ["rajesh", "tharun"] }
+      ]
+    },
+    {
+      "id": "rajesh",
+      "name": "Rajesh",
+      "gender": "M",
+      "gen": 3,
+      "notes": "Married Rashma (Prabhakar Rontala's daughter)",
+      "marriages": [
+        { "id": "m_rajesh", "spouseName": "Rashma", "spouseLabel": "Wife", "children": ["hardik_nanda", "joshua", "rajesh_c3"] }
+      ]
+    },
+    { "id": "hardik_nanda", "name": "Hardik Nanda", "gender": "M", "gen": 4, "notes": "", "marriages": [] },
+    { "id": "joshua", "name": "Joshua", "gender": "M", "gen": 4, "notes": "", "marriages": [] },
+    { "id": "rajesh_c3", "name": "Unnamed", "gender": "U", "gen": 4, "notes": "3rd child (name not provided)", "marriages": [] },
+    { "id": "tharun", "name": "Tharun", "gender": "M", "gen": 3, "notes": "", "marriages": [] },
+
+    {
+      "id": "dharmaiah",
+      "name": "Dharmaiah Rontala",
+      "gender": "M",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_dharmaiah", "spouseName": "Devendra Rontala", "spouseLabel": "Wife", "children": ["vamshi", "teja"] }
+      ]
+    },
+    { "id": "vamshi", "name": "Vamshi Rontala", "gender": "M", "gen": 3, "notes": "Elder child", "marriages": [] },
+    { "id": "teja", "name": "Teja Rontala", "gender": "M", "gen": 3, "notes": "Younger child (male)", "marriages": [] },
+
+    {
+      "id": "naga_akka",
+      "name": "Naga Akka",
+      "gender": "F",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_naga_akka", "spouseName": "", "spouseLabel": "", "children": ["raj_kumar", "narendra"] }
+      ]
+    },
+    {
+      "id": "raj_kumar",
+      "name": "Raj Kumar",
+      "gender": "M",
+      "gen": 3,
+      "notes": "",
+      "marriages": [
+        { "id": "m_raj_kumar", "spouseName": "", "spouseLabel": "", "children": ["raj_kumar_d1"] }
+      ]
+    },
+    { "id": "raj_kumar_d1", "name": "Unnamed", "gender": "F", "gen": 4, "notes": "Daughter (name not provided)", "marriages": [] },
+    { "id": "narendra", "name": "Narendra", "gender": "M", "gen": 3, "notes": "Younger child", "marriages": [] },
+
+    {
+      "id": "prabhakar",
+      "name": "Prabhakar Rontala",
+      "gender": "M",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_prabhakar", "spouseName": "Sunitha Rontala", "spouseLabel": "Wife", "children": ["dileep", "rashma_origin"] }
+      ]
+    },
+    { "id": "dileep", "name": "Dileep Rontala", "gender": "M", "gen": 3, "notes": "Elder child", "marriages": [] },
+    { "id": "rashma_origin", "name": "Rashma", "gender": "F", "gen": 3, "notes": "Younger child; married Rajesh", "marriages": [] },
+
+    { "id": "devakka_origin", "name": "Devakka", "gender": "F", "gen": 2, "notes": "Married Kumaraswami Manda (3 children)", "marriages": [] },
+
+    {
+      "id": "kumar",
+      "name": "Kumar Rontala",
+      "gender": "M",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_kumar", "spouseName": "", "spouseLabel": "", "children": ["rishi", "oorvasi"] }
+      ]
+    },
+    { "id": "rishi", "name": "Rishi Rontala", "gender": "M", "gen": 3, "notes": "Elder child", "marriages": [] },
+    { "id": "oorvasi", "name": "Oorvasi Rontala", "gender": "F", "gen": 3, "notes": "Younger child; unmarried", "marriages": [] },
+
+    {
+      "id": "pochavva",
+      "name": "Pochavva",
+      "gender": "F",
+      "gen": 1,
+      "notes": "5th child of Old Rajamma Rontala (Elabotharam)",
+      "marriages": [
+        { "id": "m_pochavva", "spouseName": "", "spouseLabel": "", "children": ["saravva", "manjula", "thirupathi"] }
+      ]
+    },
+    { "id": "saravva", "name": "Saravva", "gender": "F", "gen": 2, "notes": "Ganpur (Akunuru)", "marriages": [] },
+    { "id": "manjula", "name": "Manjula", "gender": "F", "gen": 2, "notes": "Mutharam / Bands Mutharam (confirm village)", "marriages": [] },
+    {
+      "id": "thirupathi",
+      "name": "Thirupathi",
+      "gender": "M",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_thirupathi", "spouseName": "", "spouseLabel": "", "children": ["thiru_c1", "thiru_c2"] }
+      ]
+    },
+    {
+      "id": "thiru_c1",
+      "name": "Unnamed",
+      "gender": "U",
+      "gen": 3,
+      "notes": "Elder child (married)",
+      "marriages": [
+        { "id": "m_thiru_c1", "spouseName": "Unnamed", "spouseLabel": "Spouse", "children": [] }
+      ]
+    },
+    { "id": "thiru_c2", "name": "Unnamed", "gender": "U", "gen": 3, "notes": "Younger child", "marriages": [] },
+
+    {
+      "id": "narsaiah",
+      "name": "Narsaiah Rontala",
+      "gender": "M",
+      "gen": 1,
+      "notes": "1st child of New Rajamma Rontala (Late)",
+      "marriages": [
+        { "id": "m_narsaiah", "spouseName": "", "spouseLabel": "", "children": ["anita_origin", "naresh"] }
+      ]
+    },
+    { "id": "anita_origin", "name": "Anita", "gender": "F", "gen": 2, "notes": "Elder child; married Veeraswamy", "marriages": [] },
+    { "id": "naresh", "name": "Naresh Rontala", "gender": "M", "gen": 2, "notes": "Younger child", "marriages": [] },
+
+    {
+      "id": "saraiah",
+      "name": "Saraiah Rontala",
+      "gender": "M",
+      "gen": 1,
+      "notes": "2nd child of New Rajamma Rontala",
+      "marriages": [
+        { "id": "m_saraiah", "spouseName": "", "spouseLabel": "", "children": ["ramesh"] }
+      ]
+    },
+    {
+      "id": "ramesh",
+      "name": "Ramesh Rontala",
+      "gender": "M",
+      "gen": 2,
+      "notes": "",
+      "marriages": [
+        { "id": "m_ramesh", "spouseName": "Ravali Rontala", "spouseLabel": "Wife", "children": ["linvika_priya"] }
+      ]
+    },
+    { "id": "linvika_priya", "name": "Linvika Priya Rontala", "gender": "F", "gen": 3, "notes": "Unmarried daughter", "marriages": [] },
+
+    {
+      "id": "narsavva",
+      "name": "Narsavva",
+      "gender": "F",
+      "gen": 1,
+      "notes": "3rd child of New Rajamma Rontala",
+      "marriages": [
+        { "id": "m_narsavva", "spouseName": "", "spouseLabel": "", "children": ["shankar_nar", "sampath_nar", "mahendar"] }
+      ]
+    },
+    { "id": "shankar_nar", "name": "Shankar", "gender": "M", "gen": 2, "notes": "", "marriages": [] },
+    { "id": "sampath_nar", "name": "Sampath", "gender": "M", "gen": 2, "notes": "", "marriages": [] },
+    { "id": "mahendar", "name": "Mahendar", "gender": "M", "gen": 2, "notes": "", "marriages": [] },
+
+    {
+      "id": "raja_mogili",
+      "name": "Raja Mogili Rontala",
+      "gender": "M",
+      "gen": 1,
+      "notes": "4th child of New Rajamma Rontala",
+      "marriages": [
+        { "id": "m_raja_mogili", "spouseName": "Kamalavva Rontala", "spouseLabel": "Wife", "children": ["mamatha", "swapna_mog", "kranthi"] }
+      ]
+    },
+    { "id": "mamatha", "name": "Mamatha Rontala", "gender": "F", "gen": 2, "notes": "Unmarried daughter", "marriages": [] },
+    { "id": "swapna_mog", "name": "Swapna Rontala", "gender": "F", "gen": 2, "notes": "Unmarried daughter", "marriages": [] },
+    { "id": "kranthi", "name": "Kranthi Rontala", "gender": "M", "gen": 2, "notes": "Male", "marriages": [] }
+  ],
+  "siblingLinks": [
+    {
+      "id": "sib_venk_oldrajamma",
+      "from": "venkataiah",
+      "to": "rajaiah",
+      "toMarriageId": "m_rajaiah_1",
+      "label": "Siblings"
+    }
+  ],
+  "marriageLinks": [
+    {
+      "id": "ml_1",
+      "from": "kamalavva_origin",
+      "to": "raja_mogili",
+      "title": "Kamalavva Rontala ↔ Raja Mogili Rontala",
+      "description": "Venkataiah's daughter married New Rajamma Rontala's 4th child"
+    },
+    {
+      "id": "ml_2",
+      "from": "sowjanya_origin",
+      "to": "raju",
+      "title": "Sowjanya Rontala ↔ Raju Rontala",
+      "description": "Venkataiah's 7th son's daughter married Javaraiah Rontala's son"
+    },
+    {
+      "id": "ml_3",
+      "from": "anita_origin",
+      "to": "veeraswamy",
+      "title": "Anita ↔ Veeraswamy",
+      "description": "Narsaiah Rontala's daughter (New Rajamma branch) married Rajavva GDK's son (Old Rajamma branch)"
+    },
+    {
+      "id": "ml_4",
+      "from": "devakka_origin",
+      "to": "kumaraswami",
+      "title": "Devakka ↔ Kumaraswami Manda",
+      "description": "Ilaiah Rontala's daughter married Komravva Manda's son"
+    },
+    {
+      "id": "ml_5",
+      "from": "rashma_origin",
+      "to": "rajesh",
+      "title": "Rashma ↔ Rajesh",
+      "description": "Prabhakar Rontala's daughter married Nirmala's son"
+    }
+  ],
+  "confirmations": [
+    { "branch": "Rajavva GDK", "item": "Confirm whether the third child is Pochakka" },
+    { "branch": "Veeraswamy", "item": "Confirm 2 unnamed children vs. no children reported" },
+    { "branch": "Javaraiah Rontala", "item": "Radhika's second child's name (Unnamed)" },
+    { "branch": "Javaraiah Rontala", "item": "Chiranjeevi Rontala's two children's names (Unnamed)" },
+    { "branch": "Ilaiah Rontala", "item": "Sambaiah Rontala's descendants, if any" },
+    { "branch": "Nirmala / Prabhakar", "item": "Rajesh & Rashma's third child's name (Unnamed)" },
+    { "branch": "Naga Akka", "item": "Raj Kumar's daughter's name (Unnamed)" },
+    { "branch": "Pochavva", "item": "Thirupathi's two children's names & elder child's spouse name" },
+    { "branch": "Pochavva", "item": "Confirm Manjula's village name (Mutharam / Bands Mutharam)" },
+    { "branch": "Venkataiah", "item": "Names of Venkataiah's unnamed children (1–7)" }
+  ]
+}
+  </script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'rontala_family_tree_draft_v2';
+
+      const GEN_PALETTE = [
+        { short: 'Gen 0', label: 'Gen 0 · Founders',            bg: '#eef2ff', border: '#4f46e5', frame: '#f5f7ff', spouseBg: '#e0e7ff', spouseBorder: '#818cf8', text: '#1e1b4b', dot: '#4f46e5' },
+        { short: 'Gen 1', label: 'Gen 1 · Children',            bg: '#ecfdf5', border: '#059669', frame: '#f4fbf8', spouseBg: '#d1fae5', spouseBorder: '#34d399', text: '#064e3b', dot: '#059669' },
+        { short: 'Gen 2', label: 'Gen 2 · Grandchildren',       bg: '#fffbeb', border: '#d97706', frame: '#fffdf4', spouseBg: '#fef3c7', spouseBorder: '#fbbf24', text: '#78350f', dot: '#d97706' },
+        { short: 'Gen 3', label: 'Gen 3 · Great-Grandchildren', bg: '#f5f3ff', border: '#7c3aed', frame: '#faf8ff', spouseBg: '#ede9fe', spouseBorder: '#a78bfa', text: '#3b0764', dot: '#7c3aed' },
+        { short: 'Gen 4', label: 'Gen 4 · 5th Generation',      bg: '#fff1f2', border: '#e11d48', frame: '#fff7f8', spouseBg: '#ffe4e6', spouseBorder: '#fb7185', text: '#881337', dot: '#e11d48' },
+        { short: 'Gen 5', label: 'Gen 5 · 6th Generation',      bg: '#ecfeff', border: '#0891b2', frame: '#f4feff', spouseBg: '#cffafe', spouseBorder: '#22d3ee', text: '#164e63', dot: '#0891b2' }
+      ];
+
+      function getPalette(gen) {
+        return GEN_PALETTE[gen % GEN_PALETTE.length];
+      }
+
+      const embeddedData = JSON.parse(document.getElementById('family-data').textContent.trim());
+      let familyData = loadInitialData();
+
+      function loadInitialData() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && Array.isArray(parsed.nodes)) return parsed;
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(embeddedData));
+      }
+
+      function saveDraft() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(familyData)); } catch (e) {}
+      }
+
+      // App State
+      let viewMode = 'tree'; // 'tree' | 'guide'
+      let guideBranch = 'all'; // 'all' | 'old' | 'new' | 'venk'
+      let editMode = false;
+      let showMarriageLinks = false; // Optional dashed lines in Visual Tree (badges always visible!)
+      let selectedNodeId = null;
+      let selectedGenFilter = null;
+      let highlightedMarriageId = null;
+      let activeTab = 'person';
+
+      // Guide expanded state (start with roots expanded so Gen 0 & Gen 1 show cleanly)
+      let guideExpanded = new Set(['m_rajaiah_1', 'm_rajaiah_2', 'm_venkataiah_1']);
+      // Visual Tree expanded marriage branches (start showing Gen 0 + Gen 1; click + pill on any branch to expand deeper!)
+      let treeExpanded = new Set(['m_rajaiah_1', 'm_rajaiah_2', 'm_venkataiah_1']);
+
+      // Pan & Zoom state for Visual Tree (Google Maps-style single/multi-touch & trackpad support)
+      const MIN_ZOOM = 0.12;
+      const MAX_ZOOM = 3.0;
+      let zoom = 0.85;
+      let panX = 40;
+      let panY = 100;
+      const activePointers = new Map();
+      let pointerDownPos = null;
+      let dragMoved = false;
+      let suppressClickUntil = 0;
+      let lastGestureScale = 1;
+      let gestureOrigin = { x: 0, y: 0 };
+
+      // DOM refs
+      const svg = document.getElementById('tree-svg');
+      const panZoomLayer = document.getElementById('pan-zoom-layer');
+      const edgesLayer = document.getElementById('edges-layer');
+      const marriagesLayer = document.getElementById('marriages-layer');
+      const nodesLayer = document.getElementById('nodes-layer');
+      const viewport = document.getElementById('viewport');
+      const legendBar = document.getElementById('legend-bar');
+      const zoomLabel = document.getElementById('zoom-label');
+      const drawer = document.getElementById('drawer');
+      const drawerTitle = document.getElementById('drawer-title');
+      const drawerBody = document.getElementById('drawer-body');
+      const editRibbon = document.getElementById('edit-ribbon');
+      const searchInput = document.getElementById('search-input');
+      const searchDropdown = document.getElementById('search-dropdown');
+      const summaryBanner = document.getElementById('summary-banner');
+      const summaryText = document.getElementById('summary-text');
+      const toastEl = document.getElementById('toast');
+
+      const measureCanvas = document.createElement('canvas');
+      const measureCtx = measureCanvas.getContext('2d');
+      function measureTextPx(text, font) {
+        measureCtx.font = font;
+        return measureCtx.measureText(text || '').width;
+      }
+
+      function byId(id) {
+        return familyData.nodes.find(n => n.id === id);
+      }
+
+      function findParentInfo(childId) {
+        for (const n of familyData.nodes) {
+          for (const m of (n.marriages || [])) {
+            if ((m.children || []).includes(childId)) return { parent: n, marriage: m };
+          }
+        }
+        return null;
+      }
+
+      function getOutgoingMarriage(nodeId) {
+        return (familyData.marriageLinks || []).find(ml => ml.from === nodeId) || null;
+      }
+
+      function getIncomingMarriages(nodeId) {
+        return (familyData.marriageLinks || []).filter(ml => ml.to === nodeId);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function recomputeGenerations() {
+        const visited = new Set();
+        function walk(id, g) {
+          if (visited.has(id)) return;
+          visited.add(id);
+          const n = byId(id);
+          if (!n) return;
+          n.gen = g;
+          (n.marriages || []).forEach(m => (m.children || []).forEach(cid => walk(cid, g + 1)));
+        }
+        (familyData.rootOrder || ['venkataiah', 'rajaiah']).forEach(r => walk(r, 0));
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function escapeAttr(s) {
+        return escapeHtml(s).replace(/'/g, '&#39;');
+      }
+
+      // Plain-English Relationship Summary Banner
+      function showSummaryBanner(nodeId) {
+        const n = byId(nodeId);
+        if (!n) return;
+        const pInfo = findParentInfo(nodeId);
+        const parts = [];
+        if (n.id === 'rajaiah') {
+          parts.push('Root ancestor · Married 1st Wife Old Rajamma Rontala (5 children) & 2nd Wife New Rajamma Rontala (4 children)');
+        } else if (n.id === 'venkataiah') {
+          parts.push('Brother of Old Rajamma Rontala · Father of 8 children');
+        } else if (pInfo) {
+          const sp = pInfo.marriage.spouseName ? ` & ${pInfo.marriage.spouseName}` : '';
+          parts.push(`Child of ${pInfo.parent.name}${sp}`);
+        }
+        (n.marriages || []).forEach((m, i) => {
+          const kids = (m.children || []).map(cid => byId(cid)?.name).filter(Boolean);
+          const label = m.spouseLabel || (n.marriages.length > 1 ? `Marriage ${i + 1}` : 'Spouse');
+          if (m.spouseName) {
+            parts.push(`${label}: ${m.spouseName}`);
+          }
+          if (kids.length > 0) {
+            parts.push(`Children (${kids.length}): ${kids.join(', ')}`);
+          }
+        });
+        const outM = getOutgoingMarriage(nodeId);
+        if (outM) {
+          const target = byId(outM.to);
+          if (target) parts.push(`Married ${target.name} (${outM.description})`);
+        }
+        summaryText.innerHTML = `<strong>${escapeHtml(n.name)}</strong> <span class="muted">· ${escapeHtml(parts.join(' · '))}</span>`;
+        summaryBanner.classList.add('open');
+      }
+
+      // ============================================================
+      // 1. GUIDE MODE RENDERING (BEGINNER & MOBILE-FRIENDLY)
+      // ============================================================
+      function renderGuide() {
+        recomputeGenerations();
+        renderGuideLegend();
+        populateRelationshipFinder();
+
+        const container = document.getElementById('guide-tree-root');
+        container.innerHTML = '';
+
+        if (guideBranch === 'all') {
+          container.appendChild(renderGuidePillarSection('Rajaiah Rontala & His Two Wives', 'rajaiah', null));
+          container.appendChild(renderGuidePillarSection("Venkataiah's Family (Brother of Old Rajamma Rontala)", 'venkataiah', null));
+        } else if (guideBranch === 'old') {
+          container.appendChild(renderGuidePillarSection("Old Rajamma Rontala's Family (1st Wife of Rajaiah Rontala)", 'rajaiah', 'm_rajaiah_1'));
+        } else if (guideBranch === 'new') {
+          container.appendChild(renderGuidePillarSection("New Rajamma Rontala's Family (2nd Wife of Rajaiah Rontala)", 'rajaiah', 'm_rajaiah_2'));
+        } else if (guideBranch === 'venk') {
+          container.appendChild(renderGuidePillarSection("Venkataiah's Family (Sibling of Old Rajamma Rontala)", 'venkataiah', 'm_venkataiah_1'));
+        }
+      }
+
+      function renderGuideLegend() {
+        const leg = document.getElementById('guide-gen-legend');
+        const maxGen = Math.max(...familyData.nodes.map(n => n.gen || 0), 0);
+        leg.innerHTML = '';
+        for (let g = 0; g <= maxGen; g++) {
+          const pal = getPalette(g);
+          const pill = document.createElement('span');
+          pill.className = 'gen-pill';
+          pill.style.background = pal.bg;
+          pill.style.borderColor = pal.border;
+          pill.style.color = pal.text;
+          pill.innerHTML = `<span class="gen-dot" style="background:${pal.dot}"></span><span>${pal.label}</span>`;
+          leg.appendChild(pill);
+        }
+      }
+
+      function renderGuidePillarSection(title, rootId, onlyMarriageId) {
+        const wrap = document.createElement('div');
+        const h = document.createElement('div');
+        h.style.cssText = 'font-size:13px;font-weight:800;color:#334155;margin:4px 0 2px;letter-spacing:0.01em;';
+        h.textContent = title;
+        wrap.appendChild(h);
+        wrap.appendChild(renderGuideNode(rootId, onlyMarriageId));
+        return wrap;
+      }
+
+      function renderGuideNode(nodeId, onlyMarriageId = null) {
+        const n = byId(nodeId);
+        if (!n) return document.createElement('div');
+        const pal = getPalette(n.gen);
+        const marriages = onlyMarriageId
+          ? (n.marriages || []).filter(m => m.id === onlyMarriageId)
+          : (n.marriages || []);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'family-node-wrap';
+        wrap.id = `guide-card-${nodeId}`;
+
+        const card = document.createElement('div');
+        card.className = 'couple-card';
+        card.style.background = pal.frame;
+        card.style.borderColor = pal.border;
+
+        const topRow = document.createElement('div');
+        topRow.className = 'card-top-row';
+
+        // Left: Primary Person Box + tags
+        const left = document.createElement('div');
+        left.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:8px;';
+
+        const pBox = document.createElement('div');
+        pBox.className = 'person-box';
+        pBox.style.background = pal.bg;
+        pBox.style.borderColor = pal.border;
+        pBox.style.color = pal.text;
+
+        const isUnnamed = n.name.trim().toLowerCase() === 'unnamed';
+        pBox.innerHTML = `
+          <span class="person-name ${isUnnamed ? 'unnamed' : ''}">${escapeHtml(n.name)}</span>
+          <span class="gen-tag">${pal.short}</span>
+        `;
+        left.appendChild(pBox);
+
+        if (n.notes) {
+          const note = document.createElement('span');
+          note.className = 'note-tag';
+          note.textContent = n.notes;
+          left.appendChild(note);
+        }
+
+        // Sibling inline pill for Venkataiah / Rajaiah
+        if (n.id === 'venkataiah') {
+          const sibBtn = document.createElement('button');
+          sibBtn.className = 'sibling-inline';
+          sibBtn.textContent = '◄─ Brother of Old Rajamma Rontala ─►';
+          sibBtn.addEventListener('click', () => jumpToGuideNode('rajaiah'));
+          left.appendChild(sibBtn);
+        }
+
+        // Cross-branch marriage jump badge on birth branch nodes
+        const outM = getOutgoingMarriage(n.id);
+        if (outM) {
+          const target = byId(outM.to);
+          if (target) {
+            const jb = document.createElement('button');
+            jb.className = 'marriage-jump-btn';
+            jb.innerHTML = `💍 Married ${escapeHtml(target.name)} ↗`;
+            jb.title = outM.description;
+            jb.addEventListener('click', () => jumpToGuideNode(target.id));
+            left.appendChild(jb);
+          }
+        }
+
+        // Incoming cross-branch badge (on husband's card too!)
+        getIncomingMarriages(n.id).forEach(inM => {
+          const origin = byId(inM.from);
+          if (origin) {
+            const jb = document.createElement('button');
+            jb.className = 'marriage-jump-btn';
+            jb.innerHTML = `💍 See ${escapeHtml(origin.name)}'s parents ↗`;
+            jb.title = inM.description;
+            jb.addEventListener('click', () => jumpToGuideNode(origin.id));
+            left.appendChild(jb);
+          }
+        });
+
+        topRow.appendChild(left);
+
+        // Right: Action buttons (Expand children + Details/Edit)
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        marriages.forEach((m, idx) => {
+          const kidsCount = (m.children || []).length;
+          if (kidsCount > 0) {
+            const isOpen = guideExpanded.has(m.id);
+            const expBtn = document.createElement('button');
+            expBtn.className = 'expand-children-btn';
+            const prefix = marriages.length > 1 ? `${m.spouseLabel || `Marriage ${idx + 1}`}: ` : '';
+            expBtn.textContent = `${isOpen ? '▲ Hide' : '▼ Show'} ${prefix}${kidsCount} ${kidsCount === 1 ? 'child' : 'children'}`;
+            expBtn.addEventListener('click', () => {
+              if (guideExpanded.has(m.id)) guideExpanded.delete(m.id);
+              else guideExpanded.add(m.id);
+              renderGuide();
+            });
+            actions.appendChild(expBtn);
+          }
+        });
+
+        const detBtn = document.createElement('button');
+        detBtn.className = 'btn btn-sm';
+        detBtn.textContent = editMode ? 'Edit / + Child' : 'Details';
+        detBtn.addEventListener('click', () => selectNode(n.id, false));
+        actions.appendChild(detBtn);
+
+        topRow.appendChild(actions);
+        card.appendChild(topRow);
+
+        // Spouses clearly placed BELOW primary name inside the same Couple Card
+        const namedSpouses = marriages.filter(m => (m.spouseName || '').trim() || marriages.length > 1);
+        if (namedSpouses.length > 0) {
+          const spArea = document.createElement('div');
+          spArea.className = 'spouses-area';
+          namedSpouses.forEach((m, idx) => {
+            const spBox = document.createElement('div');
+            spBox.className = 'spouse-pill-box';
+            spBox.style.background = pal.spouseBg;
+            spBox.style.borderColor = pal.spouseBorder;
+            spBox.style.color = pal.text;
+
+            const roleLabel = m.spouseLabel || (marriages.length > 1 ? `${idx + 1}${idx === 0 ? 'st' : 'nd'} Wife` : 'Spouse');
+            const spName = (m.spouseName || '').trim() || 'Unnamed';
+            spBox.innerHTML = `<span class="spouse-role">💍 ${escapeHtml(roleLabel)}</span><span>${escapeHtml(spName)}</span>`;
+
+            if (n.id === 'rajaiah' && m.id === 'm_rajaiah_1') {
+              const sib = document.createElement('button');
+              sib.className = 'sibling-inline';
+              sib.style.marginLeft = '4px';
+              sib.textContent = '◄─ Sister of Venkataiah ─►';
+              sib.addEventListener('click', () => jumpToGuideNode('venkataiah'));
+              spBox.appendChild(sib);
+            }
+            spArea.appendChild(spBox);
+          });
+          card.appendChild(spArea);
+        }
+
+        wrap.appendChild(card);
+
+        // Children Tray (explicitly labeled "Children of ...")
+        marriages.forEach((m, idx) => {
+          const children = m.children || [];
+          if (children.length === 0 || !guideExpanded.has(m.id)) return;
+
+          const tray = document.createElement('div');
+          tray.className = 'children-tray';
+          tray.style.borderLeftColor = pal.border;
+
+          const subhead = document.createElement('div');
+          subhead.className = 'branch-subhead';
+          const spLabel = m.spouseName ? ` & ${m.spouseName}` : (marriages.length > 1 ? ` (${m.spouseLabel})` : '');
+          subhead.textContent = `▼ Children of ${n.name}${spLabel} (${children.length})`;
+          tray.appendChild(subhead);
+
+          children.forEach(cid => {
+            tray.appendChild(renderGuideNode(cid));
+          });
+          wrap.appendChild(tray);
+        });
+
+        return wrap;
+      }
+
+      function expandAncestorsInGuide(targetId) {
+        let cur = targetId;
+        const guard = new Set();
+        while (cur && !guard.has(cur)) {
+          guard.add(cur);
+          const pInfo = findParentInfo(cur);
+          if (!pInfo) break;
+          guideExpanded.add(pInfo.marriage.id);
+          cur = pInfo.parent.id;
+        }
+      }
+
+      function jumpToGuideNode(nodeId) {
+        guideBranch = 'all';
+        document.querySelectorAll('.pillar-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-branch') === 'all'));
+        expandAncestorsInGuide(nodeId);
+        renderGuide();
+        showSummaryBanner(nodeId);
+        requestAnimationFrame(() => {
+          const el = document.getElementById(`guide-card-${nodeId}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const card = el.querySelector('.couple-card');
+            if (card) {
+              card.classList.add('spotlight');
+              setTimeout(() => card.classList.remove('spotlight'), 2400);
+            }
+          }
+        });
+      }
+
+      // Relationship Finder (BFS across nodes + spouses)
+      function populateRelationshipFinder() {
+        const selA = document.getElementById('rel-person-a');
+        const selB = document.getElementById('rel-person-b');
+        const prevA = selA.value || 'dileep';
+        const prevB = selB.value || 'sowjanya_origin';
+
+        const entries = [];
+        familyData.nodes.forEach(n => {
+          const pInfo = findParentInfo(n.id);
+          const hint = pInfo ? ` (child of ${pInfo.parent.name})` : '';
+          entries.push({ key: `node:${n.id}`, label: `${n.name}${hint}` });
+          (n.marriages || []).forEach(m => {
+            if (m.spouseName && m.spouseName !== 'Unnamed') {
+              entries.push({ key: `spouse:${n.id}:${m.id}`, label: `${m.spouseName} (spouse of ${n.name})` });
+            }
+          });
+        });
+        entries.sort((a, b) => a.label.localeCompare(b.label));
+
+        const html = entries.map(e => `<option value="${escapeAttr(e.key)}">${escapeHtml(e.label)}</option>`).join('');
+        selA.innerHTML = html;
+        selB.innerHTML = html;
+        selA.value = entries.some(e => e.key === prevA) ? prevA : 'node:dileep';
+        selB.value = entries.some(e => e.key === prevB) ? prevB : 'node:sowjanya_origin';
+      }
+
+      function findRelationshipPath() {
+        const rawA = document.getElementById('rel-person-a').value;
+        const rawB = document.getElementById('rel-person-b').value;
+        const out = document.getElementById('rel-result');
+        out.classList.add('open');
+
+        function resolveKey(key) {
+          if (key.startsWith('node:')) {
+            const id = key.slice(5);
+            return { id, label: byId(id)?.name || id, extraStart: null };
+          }
+          const [, nid, mid] = key.split(':');
+          const n = byId(nid);
+          const m = (n?.marriages || []).find(x => x.id === mid);
+          return { id: nid, label: m?.spouseName || n?.name, extraStart: `${m?.spouseName} (${m?.spouseLabel || 'spouse'} of ${n?.name})` };
+        }
+
+        const start = resolveKey(rawA);
+        const end = resolveKey(rawB);
+
+        if (start.id === end.id && rawA === rawB) {
+          out.innerHTML = `<strong>Same person selected.</strong>`;
+          return;
+        }
+
+        // Build adjacency graph between node IDs
+        const adj = new Map();
+        const addEdge = (u, v, text) => {
+          if (!adj.has(u)) adj.set(u, []);
+          adj.get(u).push({ to: v, text });
+        };
+
+        familyData.nodes.forEach(p => {
+          (p.marriages || []).forEach(m => {
+            (m.children || []).forEach(cid => {
+              const sp = m.spouseName ? ` & ${m.spouseName}` : '';
+              addEdge(p.id, cid, `parent of`);
+              addEdge(cid, p.id, `child of (${p.name}${sp})`);
+            });
+          });
+        });
+
+        (familyData.siblingLinks || []).forEach(sl => {
+          addEdge(sl.from, sl.to, `brother of Old Rajamma Rontala (1st wife of`);
+          addEdge(sl.to, sl.from, `via 1st wife Old Rajamma Rontala, brother is`);
+        });
+
+        (familyData.marriageLinks || []).forEach(ml => {
+          addEdge(ml.from, ml.to, `married to`);
+          addEdge(ml.to, ml.from, `married to`);
+        });
+
+        // BFS
+        const queue = [[start.id]];
+        const seen = new Set([start.id]);
+        const edgeUsed = new Map();
+        let found = null;
+
+        while (queue.length > 0) {
+          const path = queue.shift();
+          const last = path[path.length - 1];
+          if (last === end.id) { found = path; break; }
+          for (const edge of (adj.get(last) || [])) {
+            if (!seen.has(edge.to)) {
+              seen.add(edge.to);
+              edgeUsed.set(`${last}->${edge.to}`, edge.text);
+              queue.push([...path, edge.to]);
+            }
+          }
+        }
+
+        if (!found) {
+          out.innerHTML = `<strong>No path found</strong> between ${escapeHtml(start.label)} and ${escapeHtml(end.label)}.`;
+          return;
+        }
+
+        let stepsHtml = '';
+        if (start.extraStart) {
+          stepsHtml += `<span class="rel-step-chip">${escapeHtml(start.label)}</span><span class="rel-arrow">spouse of</span>`;
+        }
+        found.forEach((id, idx) => {
+          const node = byId(id);
+          const pal = getPalette(node.gen);
+          stepsHtml += `<span class="rel-step-chip" style="background:${pal.bg};border-color:${pal.border};color:${pal.text}">${escapeHtml(node.name)}</span>`;
+          if (idx < found.length - 1) {
+            const relText = edgeUsed.get(`${id}->${found[idx + 1]}`) || 'connected to';
+            stepsHtml += `<span class="rel-arrow">${escapeHtml(relText)}</span>`;
+          }
+        });
+        if (end.extraStart) {
+          stepsHtml += `<span class="rel-arrow">whose spouse is</span><span class="rel-step-chip">${escapeHtml(end.label)}</span>`;
+        }
+
+        out.innerHTML = `
+          <div style="font-size:12.5px;font-weight:700;color:#0f172a">Connection Path (${found.length - 1} steps):</div>
+          <div class="rel-steps">${stepsHtml}</div>
+        `;
+      }
+
+      // ============================================================
+      // 2. VISUAL TREE MODE (PROGRESSIVE EXPANDABLE SVG)
+      // ============================================================
+      const H_GAP = 18;
+      const MULTI_BRANCH_GAP = 28;
+      const ROOT_GAP = 64;
+      const ROW_GAP = 122;
+      const PRIMARY_H = 36;
+      const SPOUSE_H = 24;
+      const MARRIAGE_GAP = 16; // Space for pink marriage bar inside Couple Frame
+      const FRAME_PAD_X = 9;
+      const FRAME_PAD_Y = 8;
+
+      let layoutResult = null;
+
+      function isMarriageVisibleChildren(marriageId) {
+        return treeExpanded.has(marriageId);
+      }
+
+      function getNodeGeometry(node) {
+        const marriages = node.marriages || [];
+        const hasNoteBadge = Boolean(node.notes && node.notes.trim());
+        const outMarriage = getOutgoingMarriage(node.id);
+        const primaryFont = '700 14px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        const spouseFont = '600 11.2px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        const pillFont = '700 10.5px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+        const nameW = measureTextPx(node.name, primaryFont) + 26 + (hasNoteBadge ? 12 : 0);
+        let primaryW = Math.max(114, Math.ceil(nameW));
+
+        let outPillLabel = '';
+        let outPillW = 0;
+        if (outMarriage) {
+          const target = byId(outMarriage.to);
+          if (target) {
+            outPillLabel = `💍 → ${target.name} ↗`;
+            outPillW = Math.ceil(measureTextPx(outPillLabel, pillFont) + 20);
+            primaryW = Math.max(primaryW, outPillW);
+          }
+        }
+        const extraOutH = outPillLabel ? 26 : 0;
+
+        if (marriages.length === 0) {
+          return {
+            hasFrame: false,
+            primaryW,
+            primaryH: PRIMARY_H,
+            totalW: primaryW,
+            totalH: PRIMARY_H + extraOutH,
+            spouseBoxes: [],
+            outPillLabel,
+            outPillW
+          };
+        }
+
+        if (marriages.length === 1) {
+          const spName = (marriages[0].spouseName || '').trim();
+          if (!spName) {
+            return {
+              hasFrame: false,
+              primaryW,
+              primaryH: PRIMARY_H,
+              totalW: primaryW,
+              totalH: PRIMARY_H + extraOutH,
+              spouseBoxes: [],
+              outPillLabel,
+              outPillW
+            };
+          }
+          const role = marriages[0].spouseLabel || 'Spouse';
+          const spLabel = `💍 ${role}: ${spName}`;
+          const spW = Math.max(122, Math.ceil(measureTextPx(spLabel, spouseFont) + 24));
+          const innerW = Math.max(primaryW, spW);
+          return {
+            hasFrame: true,
+            primaryW: innerW,
+            primaryH: PRIMARY_H,
+            totalW: innerW + FRAME_PAD_X * 2,
+            totalH: FRAME_PAD_Y * 2 + PRIMARY_H + MARRIAGE_GAP + SPOUSE_H + extraOutH,
+            spouseBoxes: [{ marriageId: marriages[0].id, label: spLabel, w: innerW, h: SPOUSE_H }],
+            outPillLabel,
+            outPillW
+          };
+        }
+
+        // Multiple marriages (inside one Couple Frame)
+        const spBoxes = marriages.map((m, idx) => {
+          const spName = (m.spouseName || '').trim() || 'Unnamed';
+          const prefix = m.spouseLabel ? `💍 ${m.spouseLabel}: ` : `💍 Wife ${idx + 1}: `;
+          const label = `${prefix}${spName}`;
+          const w = Math.max(142, Math.ceil(measureTextPx(label, spouseFont) + 22));
+          return { marriageId: m.id, label, w, h: SPOUSE_H };
+        });
+        const spTotalW = spBoxes.reduce((a, b) => a + b.w, 0) + (spBoxes.length - 1) * 16;
+        const innerW = Math.max(primaryW, spTotalW);
+        return {
+          hasFrame: true,
+          primaryW,
+          primaryH: PRIMARY_H,
+          totalW: innerW + FRAME_PAD_X * 2,
+          totalH: FRAME_PAD_Y * 2 + PRIMARY_H + 22 + SPOUSE_H + extraOutH,
+          spouseBoxes: spBoxes,
+          outPillLabel,
+          outPillW
+        };
+      }
+
+      function computeLayout() {
+        recomputeGenerations();
+        const visibleIds = new Set();
+        const geomMap = new Map();
+        const subtreeWMap = new Map();
+
+        function markVisible(id) {
+          if (visibleIds.has(id)) return;
+          visibleIds.add(id);
+          const n = byId(id);
+          if (!n) return;
+          (n.marriages || []).forEach(m => {
+            if (isMarriageVisibleChildren(m.id)) {
+              (m.children || []).forEach(markVisible);
+            }
+          });
+        }
+        (familyData.rootOrder || ['venkataiah', 'rajaiah']).forEach(markVisible);
+
+        visibleIds.forEach(id => geomMap.set(id, getNodeGeometry(byId(id))));
+
+        function calcSubtreeWidth(nodeId) {
+          const n = byId(nodeId);
+          const g = geomMap.get(nodeId);
+          const marriages = n.marriages || [];
+
+          if (marriages.length <= 1) {
+            const m0 = marriages[0];
+            const expanded = m0 && isMarriageVisibleChildren(m0.id);
+            const children = expanded ? (m0.children || []).filter(c => visibleIds.has(c)) : [];
+            if (children.length === 0) {
+              subtreeWMap.set(nodeId, g.totalW);
+              return g.totalW;
+            }
+            let sum = 0;
+            children.forEach((cid, i) => {
+              sum += calcSubtreeWidth(cid);
+              if (i > 0) sum += H_GAP;
+            });
+            const w = Math.max(g.totalW, sum);
+            subtreeWMap.set(nodeId, w);
+            return w;
+          }
+
+          // Multi-marriage branch width (each wife expands independently!)
+          const branchWidths = marriages.map((m, idx) => {
+            const spW = (g.spouseBoxes[idx] ? g.spouseBoxes[idx].w : 140) + FRAME_PAD_X * 2;
+            const children = isMarriageVisibleChildren(m.id) ? (m.children || []).filter(c => visibleIds.has(c)) : [];
+            if (children.length === 0) return spW + 16;
+            let sum = 0;
+            children.forEach((cid, i) => {
+              sum += calcSubtreeWidth(cid);
+              if (i > 0) sum += H_GAP;
+            });
+            return Math.max(spW + 16, sum);
+          });
+          const branchesTotal = branchWidths.reduce((a, b) => a + b, 0) + (branchWidths.length - 1) * MULTI_BRANCH_GAP;
+          const w = Math.max(g.totalW, branchesTotal);
+          subtreeWMap.set(nodeId, { total: w, branchWidths });
+          return w;
+        }
+
+        const roots = (familyData.rootOrder || ['venkataiah', 'rajaiah']).filter(id => visibleIds.has(id));
+        const rootWidths = roots.map(id => calcSubtreeWidth(id));
+
+        const maxGen = Math.max(...[...visibleIds].map(id => byId(id).gen || 0), 0);
+        const genMaxH = new Array(maxGen + 1).fill(PRIMARY_H);
+        visibleIds.forEach(id => {
+          const n = byId(id);
+          const g = geomMap.get(id);
+          if (g.totalH > genMaxH[n.gen]) genMaxH[n.gen] = g.totalH;
+        });
+
+        const rowY = [0];
+        for (let i = 1; i <= maxGen; i++) {
+          rowY[i] = rowY[i - 1] + genMaxH[i - 1] + ROW_GAP;
+        }
+
+        const posMap = new Map();
+
+        function placeSubtree(nodeId, leftX) {
+          const n = byId(nodeId);
+          const g = geomMap.get(nodeId);
+          const sw = subtreeWMap.get(nodeId);
+          const y = rowY[n.gen];
+          const marriages = n.marriages || [];
+
+          if (marriages.length <= 1) {
+            const totalW = typeof sw === 'number' ? sw : g.totalW;
+            const cx = leftX + totalW / 2;
+
+            let frameRect = null;
+            let primaryRect;
+            const spouseRects = [];
+            const branchAnchors = {};
+
+            if (g.hasFrame) {
+              const fw = g.totalW;
+              const fh = g.totalH - (g.outPillLabel ? 26 : 0);
+              frameRect = { x: cx - fw / 2, y, w: fw, h: fh };
+              primaryRect = { x: cx - g.primaryW / 2, y: y + FRAME_PAD_Y, w: g.primaryW, h: g.primaryH };
+              const sb = g.spouseBoxes[0];
+              const sy = y + FRAME_PAD_Y + g.primaryH + MARRIAGE_GAP;
+              spouseRects.push({ marriageId: sb.marriageId, label: sb.label, x: cx - sb.w / 2, y: sy, w: sb.w, h: sb.h });
+              branchAnchors[sb.marriageId] = { x: cx, y: y + fh };
+            } else {
+              primaryRect = { x: cx - g.primaryW / 2, y, w: g.primaryW, h: g.primaryH };
+              if (marriages[0]) branchAnchors[marriages[0].id] = { x: cx, y: y + g.primaryH };
+            }
+
+            const outPillRect = g.outPillLabel
+              ? { x: cx - g.outPillW / 2, y: y + g.totalH - 22, w: g.outPillW, h: 20, label: g.outPillLabel }
+              : null;
+
+            posMap.set(nodeId, {
+              node: n, cx, y, bottomY: y + g.totalH,
+              frameRect, primaryRect, spouseRects, branchAnchors, outPillRect, geom: g
+            });
+
+            if (marriages[0] && isMarriageVisibleChildren(marriages[0].id)) {
+              const children = (marriages[0].children || []).filter(c => visibleIds.has(c));
+              if (children.length > 0) {
+                let cSum = 0;
+                children.forEach((cid, i) => {
+                  const csw = subtreeWMap.get(cid);
+                  cSum += (typeof csw === 'number' ? csw : csw.total);
+                  if (i > 0) cSum += H_GAP;
+                });
+                let childX = cx - cSum / 2;
+                children.forEach(cid => {
+                  const csw = subtreeWMap.get(cid);
+                  const cw = typeof csw === 'number' ? csw : csw.total;
+                  placeSubtree(cid, childX);
+                  childX += cw + H_GAP;
+                });
+              }
+            }
+            return;
+          }
+
+          // Multi-marriage (Rajaiah / Javaraiah) inside ONE Couple Frame
+          const branchWidths = sw.branchWidths;
+          const totalBranchesW = branchWidths.reduce((a, b) => a + b, 0) + (branchWidths.length - 1) * MULTI_BRANCH_GAP;
+          let bx = leftX + (sw.total - totalBranchesW) / 2;
+          const branchBounds = marriages.map((m, idx) => {
+            const bw = branchWidths[idx];
+            const res = { marriage: m, left: bx, right: bx + bw, width: bw };
+            bx += bw + MULTI_BRANCH_GAP;
+            return res;
+          });
+          const splitX = branchBounds.length === 2
+            ? (branchBounds[0].right + branchBounds[1].left) / 2
+            : leftX + sw.total / 2;
+
+          const spouseRects = [];
+          const branchAnchors = {};
+          const sy = y + FRAME_PAD_Y + g.primaryH + 22;
+          const fh = FRAME_PAD_Y * 2 + g.primaryH + 22 + SPOUSE_H;
+
+          if (branchBounds.length === 2) {
+            const sb0 = g.spouseBoxes[0], sb1 = g.spouseBoxes[1];
+            const sx0 = splitX - 10 - sb0.w;
+            const sx1 = splitX + 10;
+            spouseRects.push({ marriageId: sb0.marriageId, label: sb0.label, x: sx0, y: sy, w: sb0.w, h: sb0.h });
+            spouseRects.push({ marriageId: sb1.marriageId, label: sb1.label, x: sx1, y: sy, w: sb1.w, h: sb1.h });
+            branchAnchors[sb0.marriageId] = { x: sx0 + sb0.w / 2, y: y + fh };
+            branchAnchors[sb1.marriageId] = { x: sx1 + sb1.w / 2, y: y + fh };
+          } else {
+            branchBounds.forEach((b, idx) => {
+              const sb = g.spouseBoxes[idx];
+              const bcx = b.left + b.width / 2;
+              const sx = bcx - sb.w / 2;
+              spouseRects.push({ marriageId: sb.marriageId, label: sb.label, x: sx, y: sy, w: sb.w, h: sb.h });
+              branchAnchors[sb.marriageId] = { x: bcx, y: y + fh };
+            });
+          }
+
+          const spMinX = Math.min(...spouseRects.map(r => r.x));
+          const spMaxX = Math.max(...spouseRects.map(r => r.x + r.w));
+          const cx = (spMinX + spMaxX) / 2;
+          const fw = Math.max(g.primaryW, spMaxX - spMinX) + FRAME_PAD_X * 2;
+          const frameRect = { x: cx - fw / 2, y, w: fw, h: fh };
+
+          branchBounds.forEach(b => {
+            if (!isMarriageVisibleChildren(b.marriage.id)) return;
+            const children = (b.marriage.children || []).filter(c => visibleIds.has(c));
+            if (children.length === 0) return;
+            let cSum = 0;
+            children.forEach((cid, i) => {
+              const csw = subtreeWMap.get(cid);
+              cSum += (typeof csw === 'number' ? csw : csw.total);
+              if (i > 0) cSum += H_GAP;
+            });
+            let childX = b.left + (b.width - cSum) / 2;
+            children.forEach(cid => {
+              const csw = subtreeWMap.get(cid);
+              const cw = typeof csw === 'number' ? csw : csw.total;
+              placeSubtree(cid, childX);
+              childX += cw + H_GAP;
+            });
+          });
+
+          const primaryRect = { x: cx - g.primaryW / 2, y: y + FRAME_PAD_Y, w: g.primaryW, h: g.primaryH };
+          posMap.set(nodeId, {
+            node: n, cx, y, bottomY: y + g.totalH,
+            frameRect, primaryRect, spouseRects, branchAnchors, outPillRect: null, geom: g
+          });
+        }
+
+        let currentRootX = 0;
+        roots.forEach((id, i) => {
+          placeSubtree(id, currentRootX);
+          currentRootX += rootWidths[i] + ROOT_GAP;
+        });
+
+        // Align Venkataiah horizontally with Old Rajamma Rontala's spouse box
+        const rajaiahPos = posMap.get('rajaiah');
+        const venkPos = posMap.get('venkataiah');
+        if (rajaiahPos && venkPos && rajaiahPos.spouseRects.length > 0) {
+          const oldRaj = rajaiahPos.spouseRects[0];
+          const deltaY = oldRaj.y - (venkPos.primaryRect.y + (venkPos.primaryRect.h - oldRaj.h) / 2);
+          venkPos.y += deltaY;
+          venkPos.bottomY += deltaY;
+          venkPos.primaryRect.y += deltaY;
+          Object.values(venkPos.branchAnchors).forEach(a => { a.y += deltaY; });
+        }
+
+        return { posMap, rowY, maxGen, visibleIds };
+      }
+
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        return el;
+      }
+
+      function renderTree() {
+        layoutResult = computeLayout();
+        const { posMap, maxGen } = layoutResult;
+
+        edgesLayer.innerHTML = '';
+        marriagesLayer.innerHTML = '';
+        nodesLayer.innerHTML = '';
+
+        // 1. Parent -> Child solid arrows with arrowheads + count/expand pills
+        posMap.forEach((pPos, id) => {
+          const n = pPos.node;
+          const marriages = n.marriages || [];
+
+          marriages.forEach((m, mIdx) => {
+            const allKids = m.children || [];
+            if (allKids.length === 0) return;
+
+            const anchor = pPos.branchAnchors[m.id];
+            if (!anchor) return;
+
+            const expanded = isMarriageVisibleChildren(m.id);
+
+            if (!expanded) {
+              // Show clean "+ N children" expand button pill right below parent/wife anchor
+              const pillW = 86;
+              const pillY = anchor.y + 8;
+              edgesLayer.appendChild(createSvgEl('path', {
+                class: 'edge-parent',
+                d: `M ${anchor.x} ${anchor.y} V ${pillY}`
+              }));
+              const gBtn = createSvgEl('g', { class: 'svg-pill-btn', transform: `translate(${anchor.x}, ${pillY + 10})` });
+              gBtn.appendChild(createSvgEl('rect', {
+                x: -pillW / 2, y: -10, width: pillW, height: 20, rx: 10,
+                fill: '#ffffff', stroke: '#4f46e5', 'stroke-width': 1.4
+              }));
+              const txt = createSvgEl('text', {
+                x: 0, y: 3.5, 'text-anchor': 'middle', fill: '#3730a3', 'font-size': 10.5, 'font-weight': 700
+              });
+              txt.textContent = `+ ${allKids.length} ${allKids.length === 1 ? 'child' : 'children'}`;
+              gBtn.appendChild(txt);
+              gBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                if (shouldIgnoreCanvasClick()) return;
+                treeExpanded.add(m.id);
+                renderTree();
+              });
+              edgesLayer.appendChild(gBtn);
+              return;
+            }
+
+            const childTops = allKids.filter(cid => posMap.has(cid)).map(cid => {
+              const cp = posMap.get(cid);
+              return { id: cid, x: cp.primaryRect.x + cp.primaryRect.w / 2, y: cp.frameRect ? cp.frameRect.y : cp.primaryRect.y };
+            });
+            if (childTops.length === 0) return;
+
+            const minChildY = Math.min(...childTops.map(c => c.y));
+            const busY = Math.round(minChildY - 30);
+
+            if (childTops.length === 1) {
+              const c = childTops[0];
+              const d = Math.abs(anchor.x - c.x) < 0.5
+                ? `M ${anchor.x} ${anchor.y} V ${c.y - 2}`
+                : `M ${anchor.x} ${anchor.y} V ${busY} H ${c.x} V ${c.y - 2}`;
+              edgesLayer.appendChild(createSvgEl('path', {
+                class: 'edge-parent',
+                'marker-end': 'url(#arrow-child)',
+                d
+              }));
+            } else {
+              const minX = Math.min(...childTops.map(c => c.x));
+              const maxX = Math.max(...childTops.map(c => c.x));
+              edgesLayer.appendChild(createSvgEl('path', {
+                class: 'edge-parent',
+                d: `M ${anchor.x} ${anchor.y} V ${busY} M ${minX} ${busY} H ${maxX}`
+              }));
+              childTops.forEach(c => {
+                edgesLayer.appendChild(createSvgEl('path', {
+                  class: 'edge-parent',
+                  'marker-end': 'url(#arrow-child)',
+                  d: `M ${c.x} ${busY} V ${c.y - 2}`
+                }));
+              });
+            }
+
+            // Show clickable "− N children" pill on each marriage stem
+            const pillLabel = `− ${allKids.length} ${allKids.length === 1 ? 'child' : 'children'}`;
+            const pillW = Math.max(76, pillLabel.length * 6.4 + 14);
+            const pillY = anchor.y + 14;
+            const gBtn = createSvgEl('g', { class: 'svg-pill-btn', transform: `translate(${anchor.x}, ${pillY})` });
+            gBtn.appendChild(createSvgEl('rect', {
+              x: -pillW / 2, y: -9, width: pillW, height: 18, rx: 9,
+              fill: '#f1f5f9', stroke: '#94a3b8', 'stroke-width': 1.1
+            }));
+            const txt = createSvgEl('text', {
+              x: 0, y: 3.3, 'text-anchor': 'middle', fill: '#334155', 'font-size': 9.8, 'font-weight': 700
+            });
+            txt.textContent = pillLabel;
+            gBtn.appendChild(txt);
+            gBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (shouldIgnoreCanvasClick()) return;
+              treeExpanded.delete(m.id);
+              renderTree();
+            });
+            edgesLayer.appendChild(gBtn);
+          });
+        });
+
+        // 2. Sibling Connector (Venkataiah <-> Old Rajamma Rontala) with explicit double arrow & label
+        (familyData.siblingLinks || []).forEach(sl => {
+          const fromPos = posMap.get(sl.from);
+          const toPos = posMap.get(sl.to);
+          if (!fromPos || !toPos) return;
+          const targetRect = toPos.spouseRects.find(r => r.marriageId === sl.toMarriageId) || toPos.primaryRect;
+          const x1 = fromPos.primaryRect.x + fromPos.primaryRect.w + 3;
+          const y1 = fromPos.primaryRect.y + fromPos.primaryRect.h / 2;
+          const x2 = targetRect.x - 3;
+          const y2 = targetRect.y + targetRect.h / 2;
+          const midX = (x1 + x2) / 2;
+          const midY = (y1 + y2) / 2;
+
+          const d = Math.abs(y1 - y2) < 1 ? `M ${x1} ${y1} H ${x2}` : `M ${x1} ${y1} H ${midX} V ${y2} H ${x2}`;
+          edgesLayer.appendChild(createSvgEl('path', {
+            class: 'edge-sibling',
+            'marker-start': 'url(#arrow-sibling-start)',
+            'marker-end': 'url(#arrow-sibling-end)',
+            d
+          }));
+
+          const pillW = 114;
+          const pill = createSvgEl('g', {});
+          pill.appendChild(createSvgEl('rect', {
+            x: midX - pillW / 2, y: midY - 10, width: pillW, height: 20, rx: 10,
+            fill: '#e0f2fe', stroke: '#0284c7', 'stroke-width': 1.3
+          }));
+          const txt = createSvgEl('text', {
+            x: midX, y: midY + 3.5, 'text-anchor': 'middle', fill: '#0369a1', 'font-size': 10, 'font-weight': 700
+          });
+          txt.textContent = 'Brother & Sister';
+          pill.appendChild(txt);
+          edgesLayer.appendChild(pill);
+        });
+
+        // 3. Optional Cross-Branch Marriage Lines (when toggled ON or highlighted)
+        const laneTracker = new Map();
+        (familyData.marriageLinks || []).forEach(ml => {
+          const pA = posMap.get(ml.from);
+          const pB = posMap.get(ml.to);
+          if (!pA || !pB) return;
+          if (!showMarriageLinks && highlightedMarriageId !== ml.id) return;
+
+          const genKey = pA.node.gen;
+          const lane = laneTracker.get(genKey) || 0;
+          laneTracker.set(genKey, lane + 1);
+
+          const startX = pA.primaryRect.x + pA.primaryRect.w / 2;
+          const startY = pA.bottomY;
+          const targetBox = pB.spouseRects.length > 0 ? pB.spouseRects[0] : pB.primaryRect;
+          const endX = targetBox.x + (startX < targetBox.x ? 0 : targetBox.w);
+          const endY = targetBox.y + targetBox.h / 2;
+          const trackY = Math.max(pA.bottomY, pB.bottomY) + 26 + lane * 14;
+          const entryX = startX < targetBox.x ? targetBox.x - 16 : targetBox.x + targetBox.w + 16;
+          const r = 8;
+          const dirH = entryX > startX ? 1 : -1;
+
+          const d = `M ${startX} ${startY} V ${trackY - r} Q ${startX} ${trackY} ${startX + dirH * r} ${trackY} ` +
+            `H ${entryX - dirH * r} Q ${entryX} ${trackY} ${entryX} ${trackY - r} V ${endY + r} ` +
+            `Q ${entryX} ${endY} ${entryX + (startX < targetBox.x ? r : -r)} ${endY} H ${endX}`;
+
+          const path = createSvgEl('path', {
+            class: 'edge-marriage-cross' + (highlightedMarriageId === ml.id ? ' highlighted' : ''),
+            'data-ml-id': ml.id,
+            d
+          });
+          path.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (shouldIgnoreCanvasClick()) return;
+            focusMarriageInTree(ml.id);
+          });
+          marriagesLayer.appendChild(path);
+        });
+
+        // 4. Render Unified Couple Cards & Boxes
+        posMap.forEach((pos, id) => {
+          const n = pos.node;
+          const pal = getPalette(n.gen);
+          const isSelected = selectedNodeId === id;
+
+          const g = createSvgEl('g', {
+            class: 'node-group' + (isSelected ? ' selected' : ''),
+            'data-id': id,
+            'data-gen': n.gen
+          });
+
+          // Outer unified Couple Frame when person has spouse(s)
+          if (pos.frameRect) {
+            const fr = pos.frameRect;
+            g.appendChild(createSvgEl('rect', {
+              class: 'couple-frame',
+              x: fr.x, y: fr.y, width: fr.w, height: fr.h,
+              rx: 14, ry: 14,
+              fill: pal.frame,
+              stroke: pal.border,
+              'stroke-width': 1.3,
+              'stroke-dasharray': '5 3',
+              filter: 'url(#soft-shadow)'
+            }));
+          }
+
+          // Primary Name Box (bigger font)
+          const pr = pos.primaryRect;
+          g.appendChild(createSvgEl('rect', {
+            class: 'primary-rect',
+            x: pr.x, y: pr.y, width: pr.w, height: pr.h,
+            rx: 10, ry: 10,
+            fill: pal.bg,
+            stroke: pal.border,
+            'stroke-width': isSelected ? 2.8 : 1.7,
+            filter: pos.frameRect ? '' : 'url(#soft-shadow)'
+          }));
+
+          const isUnnamed = n.name.trim().toLowerCase() === 'unnamed';
+          const nameTxt = createSvgEl('text', {
+            x: pr.x + pr.w / 2,
+            y: pr.y + pr.h / 2 + 4.5,
+            'text-anchor': 'middle',
+            fill: isUnnamed ? '#64748b' : pal.text,
+            'font-size': 14,
+            'font-weight': isUnnamed ? 600 : 800,
+            'font-style': isUnnamed ? 'italic' : 'normal'
+          });
+          nameTxt.textContent = n.name;
+          g.appendChild(nameTxt);
+
+          // Subtle status dot if notes exist
+          if (n.notes && n.notes.trim()) {
+            const lower = n.notes.toLowerCase();
+            let dotColor = '#64748b';
+            if (lower.includes('confirm')) dotColor = '#d97706';
+            else if (lower.includes('married')) dotColor = '#db2777';
+            g.appendChild(createSvgEl('circle', { cx: pr.x + pr.w - 9, cy: pr.y + 9, r: 3.3, fill: dotColor }));
+          }
+
+          // Internal Pink Marriage Connector inside Couple Frame (NOT a parent-child arrow!)
+          if (pos.spouseRects.length === 1) {
+            const sr = pos.spouseRects[0];
+            const mx = pr.x + pr.w / 2;
+            const yTop = pr.y + pr.h;
+            const yBot = sr.y;
+            g.appendChild(createSvgEl('path', {
+              class: 'edge-marriage-inner',
+              d: `M ${mx} ${yTop} V ${yBot}`
+            }));
+            g.appendChild(createSvgEl('circle', {
+              cx: mx, cy: (yTop + yBot) / 2, r: 4.5,
+              fill: '#fdf2f8', stroke: '#db2777', 'stroke-width': 1.5
+            }));
+          } else if (pos.spouseRects.length >= 2) {
+            const mx = pr.x + pr.w / 2;
+            const yTop = pr.y + pr.h;
+            const barY = yTop + 11;
+            const leftX = Math.min(...pos.spouseRects.map(r => r.x + r.w / 2));
+            const rightX = Math.max(...pos.spouseRects.map(r => r.x + r.w / 2));
+            g.appendChild(createSvgEl('path', {
+              class: 'edge-marriage-inner',
+              d: `M ${mx} ${yTop} V ${barY} M ${leftX} ${barY} H ${rightX}`
+            }));
+            pos.spouseRects.forEach(sr => {
+              const sx = sr.x + sr.w / 2;
+              g.appendChild(createSvgEl('path', {
+                class: 'edge-marriage-inner',
+                d: `M ${sx} ${barY} V ${sr.y}`
+              }));
+            });
+            // Pink marriage pill on bar
+            g.appendChild(createSvgEl('rect', {
+              x: mx - 30, y: barY - 8, width: 60, height: 16, rx: 8,
+              fill: '#fce7f3', stroke: '#db2777', 'stroke-width': 1.2
+            }));
+            const mLabel = createSvgEl('text', {
+              x: mx, y: barY + 3.2, 'text-anchor': 'middle', fill: '#9d174d', 'font-size': 9.2, 'font-weight': 800
+            });
+            mLabel.textContent = 'Married';
+            g.appendChild(mLabel);
+          }
+
+          // Spouse box(es) — smaller font directly below primary name
+          pos.spouseRects.forEach(sr => {
+            g.appendChild(createSvgEl('rect', {
+              x: sr.x, y: sr.y, width: sr.w, height: sr.h,
+              rx: 8, ry: 8,
+              fill: pal.spouseBg,
+              stroke: pal.spouseBorder,
+              'stroke-width': 1.2
+            }));
+            const spTxt = createSvgEl('text', {
+              x: sr.x + sr.w / 2,
+              y: sr.y + sr.h / 2 + 3.8,
+              'text-anchor': 'middle',
+              fill: pal.text,
+              'font-size': 11.2,
+              'font-weight': 600
+            });
+            spTxt.textContent = sr.label;
+            g.appendChild(spTxt);
+          });
+
+          // Clickable Cross-Branch Marriage Jump Pill on birth-branch nodes
+          if (pos.outPillRect) {
+            const op = pos.outPillRect;
+            const outM = getOutgoingMarriage(id);
+            const pillG = createSvgEl('g', { class: 'svg-pill-btn' });
+            pillG.appendChild(createSvgEl('rect', {
+              x: op.x, y: op.y, width: op.w, height: op.h, rx: 10,
+              fill: '#fdf2f8', stroke: '#db2777', 'stroke-width': 1.2
+            }));
+            const pt = createSvgEl('text', {
+              x: op.x + op.w / 2, y: op.y + 13.5,
+              'text-anchor': 'middle', fill: '#9d174d', 'font-size': 10.2, 'font-weight': 700
+            });
+            pt.textContent = op.label;
+            pillG.appendChild(pt);
+            pillG.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (shouldIgnoreCanvasClick()) return;
+              if (outM) focusMarriageInTree(outM.id);
+            });
+            g.appendChild(pillG);
+          }
+
+          g.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (shouldIgnoreCanvasClick()) return;
+            selectNode(id, false);
+          });
+
+          nodesLayer.appendChild(g);
+        });
+
+        renderTreeLegend(maxGen);
+        updateTreeButtons();
+        applyHighlightStates();
+      }
+
+      function renderTreeLegend(maxGen) {
+        legendBar.innerHTML = '';
+        for (let g = 0; g <= maxGen; g++) {
+          const pal = getPalette(g);
+          const pill = document.createElement('button');
+          pill.className = 'gen-pill' + (selectedGenFilter === g ? ' selected' : '');
+          pill.style.background = pal.bg;
+          pill.style.borderColor = pal.border;
+          pill.style.color = pal.text;
+          pill.innerHTML = `<span class="gen-dot" style="background:${pal.dot}"></span><span>${pal.label}</span>`;
+          pill.addEventListener('click', () => {
+            selectedGenFilter = selectedGenFilter === g ? null : g;
+            highlightedMarriageId = null;
+            renderTreeLegend(maxGen);
+            applyHighlightStates();
+          });
+          legendBar.appendChild(pill);
+        }
+
+        const sep = document.createElement('div');
+        sep.className = 'legend-sep';
+        legendBar.appendChild(sep);
+
+        const samples = [
+          `<span class="line-sample"><svg width="24" height="10"><path d="M0 5 H20" stroke="#64748b" stroke-width="2"/><polygon points="20,2 24,5 20,8" fill="#64748b"/></svg>Children</span>`,
+          `<span class="line-sample"><svg width="24" height="10"><path d="M0 5 H24" stroke="#db2777" stroke-width="2"/></svg>Married (inside card)</span>`,
+          `<span class="line-sample"><svg width="24" height="10"><path d="M0 5 H24" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5 3"/></svg>Siblings</span>`
+        ];
+        samples.forEach(s => {
+          const span = document.createElement('span');
+          span.innerHTML = s;
+          legendBar.appendChild(span.firstChild);
+        });
+      }
+
+      function updateTreeButtons() {
+        const allMarriageIds = [];
+        familyData.nodes.forEach(n => (n.marriages || []).forEach(m => { if ((m.children || []).length > 0) allMarriageIds.push(m.id); }));
+        const allExpanded = allMarriageIds.every(mid => treeExpanded.has(mid));
+        document.getElementById('btn-expand-all').textContent = allExpanded ? 'Collapse to Gen 1' : 'Expand All';
+        const btnM = document.getElementById('btn-marriages');
+        btnM.classList.toggle('active', showMarriageLinks);
+        btnM.textContent = showMarriageLinks ? 'Marriage Lines: On' : 'Marriage Lines: Off';
+      }
+
+      function applyHighlightStates() {
+        const nodes = nodesLayer.querySelectorAll('.node-group');
+        const parentEdges = edgesLayer.querySelectorAll('.edge-parent');
+        const marriageEdges = marriagesLayer.querySelectorAll('.edge-marriage-cross');
+
+        if (highlightedMarriageId) {
+          const ml = (familyData.marriageLinks || []).find(x => x.id === highlightedMarriageId);
+          if (ml) {
+            nodes.forEach(el => {
+              const id = el.getAttribute('data-id');
+              el.classList.toggle('dimmed', id !== ml.from && id !== ml.to);
+            });
+            parentEdges.forEach(el => el.classList.add('dimmed'));
+            marriageEdges.forEach(el => {
+              const id = el.getAttribute('data-ml-id');
+              el.classList.toggle('dimmed', id !== highlightedMarriageId);
+              el.classList.toggle('highlighted', id === highlightedMarriageId);
+            });
+            return;
+          }
+        }
+        if (selectedGenFilter !== null) {
+          nodes.forEach(el => el.classList.toggle('dimmed', Number(el.getAttribute('data-gen')) !== selectedGenFilter));
+          parentEdges.forEach(el => el.classList.add('dimmed'));
+          marriageEdges.forEach(el => el.classList.add('dimmed'));
+          return;
+        }
+        nodes.forEach(el => el.classList.remove('dimmed'));
+        parentEdges.forEach(el => el.classList.remove('dimmed'));
+        marriageEdges.forEach(el => { el.classList.remove('dimmed'); el.classList.remove('highlighted'); });
+      }
+
+      function expandAncestorsInTree(targetId) {
+        let cur = targetId;
+        const guard = new Set();
+        while (cur && !guard.has(cur)) {
+          guard.add(cur);
+          const pInfo = findParentInfo(cur);
+          if (!pInfo) break;
+          treeExpanded.add(pInfo.marriage.id);
+          cur = pInfo.parent.id;
+        }
+      }
+
+      function focusMarriageInTree(mlId) {
+        const ml = (familyData.marriageLinks || []).find(x => x.id === mlId);
+        if (!ml) return;
+        expandAncestorsInTree(ml.from);
+        expandAncestorsInTree(ml.to);
+        highlightedMarriageId = mlId;
+        renderTree();
+        centerOnNode(ml.to);
+        showSummaryBanner(ml.to);
+        showToast(ml.title);
+      }
+
+      // Check if click should be suppressed after a drag or multi-touch pinch
+      function shouldIgnoreCanvasClick() {
+        return dragMoved || Date.now() < suppressClickUntil;
+      }
+
+      // Pan & Zoom (Google Maps-style focal-point zoom + multi-touch pinch)
+      function applyTransform() {
+        panZoomLayer.setAttribute('transform', `translate(${panX}, ${panY}) scale(${zoom})`);
+        zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+      }
+
+      function zoomAndPanAt(nextZoom, prevFx, prevFy, newFx = prevFx, newFy = prevFy) {
+        const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
+        const worldX = (prevFx - panX) / zoom;
+        const worldY = (prevFy - panY) / zoom;
+        zoom = clamped;
+        panX = newFx - worldX * zoom;
+        panY = newFy - worldY * zoom;
+        applyTransform();
+      }
+
+      function fitToScreen() {
+        if (!layoutResult) return;
+        const { posMap } = layoutResult;
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        posMap.forEach(pos => {
+          const left = pos.frameRect ? pos.frameRect.x : pos.primaryRect.x;
+          const right = pos.frameRect ? pos.frameRect.x + pos.frameRect.w : pos.primaryRect.x + pos.primaryRect.w;
+          minX = Math.min(minX, left);
+          minY = Math.min(minY, pos.y);
+          maxX = Math.max(maxX, right);
+          maxY = Math.max(maxY, pos.bottomY);
+        });
+        if (!isFinite(minX)) return;
+        const vw = viewport.clientWidth || window.innerWidth;
+        const vh = viewport.clientHeight || window.innerHeight;
+        const padTop = editMode ? 132 : 88;
+        const padBottom = 100;
+        const treeW = maxX - minX + 70;
+        const treeH = maxY - minY + 60;
+        zoom = Math.max(0.14, Math.min(1.0, Math.min(vw / treeW, (vh - padTop - padBottom) / treeH)));
+        panX = (vw - (maxX - minX) * zoom) / 2 - minX * zoom;
+        panY = padTop + ((vh - padTop - padBottom) - (maxY - minY) * zoom) / 2 - minY * zoom;
+        applyTransform();
+      }
+
+      function centerOnNode(nodeId) {
+        expandAncestorsInTree(nodeId);
+        renderTree();
+        if (!layoutResult || !layoutResult.posMap.has(nodeId)) return;
+        const pos = layoutResult.posMap.get(nodeId);
+        const vw = viewport.clientWidth || window.innerWidth;
+        const vh = viewport.clientHeight || window.innerHeight;
+        zoom = Math.max(zoom, 0.88);
+        panX = vw / 2 - pos.cx * zoom - (drawer.classList.contains('open') ? 160 : 0);
+        panY = vh / 2 - (pos.y + 30) * zoom;
+        applyTransform();
+      }
+
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 1) {
+          dragMoved = false;
+          pointerDownPos = { x: e.clientX, y: e.clientY };
+          if (!e.target.closest('.node-group') && !e.target.closest('.svg-pill-btn') && !e.target.closest('.edge-marriage-cross')) {
+            viewport.classList.add('grabbing');
+          }
+        } else if (activePointers.size >= 2) {
+          dragMoved = true;
+          suppressClickUntil = Date.now() + 350;
+          viewport.classList.add('grabbing');
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+
+        if (activePointers.size === 1) {
+          const prev = activePointers.get(e.pointerId);
+          const dx = e.clientX - prev.x;
+          const dy = e.clientY - prev.y;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (!dragMoved && pointerDownPos) {
+            if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) {
+              dragMoved = true;
+              suppressClickUntil = Date.now() + 250;
+              viewport.classList.add('grabbing');
+            }
+          }
+          if (dragMoved) {
+            panX += dx;
+            panY += dy;
+            applyTransform();
+          }
+          return;
+        }
+
+        if (activePointers.size === 2) {
+          const rect = viewport.getBoundingClientRect();
+          const entries = [...activePointers.entries()];
+          const [idA, pA] = entries[0];
+          const [idB, pB] = entries[1];
+          const prevMidX = (pA.x + pB.x) / 2 - rect.left;
+          const prevMidY = (pA.y + pB.y) / 2 - rect.top;
+          const prevDist = Math.hypot(pB.x - pA.x, pB.y - pA.y);
+
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          const nA = activePointers.get(idA);
+          const nB = activePointers.get(idB);
+          const newMidX = (nA.x + nB.x) / 2 - rect.left;
+          const newMidY = (nA.y + nB.y) / 2 - rect.top;
+          const newDist = Math.hypot(nB.x - nA.x, nB.y - nA.y);
+
+          dragMoved = true;
+          suppressClickUntil = Date.now() + 350;
+
+          if (prevDist > 8 && newDist > 8) {
+            zoomAndPanAt(zoom * (newDist / prevDist), prevMidX, prevMidY, newMidX, newMidY);
+          } else {
+            panX += (newMidX - prevMidX);
+            panY += (newMidY - prevMidY);
+            applyTransform();
+          }
+        }
+      });
+
+      function handlePointerRelease(e) {
+        if (!activePointers.has(e.pointerId)) return;
+        const wasSingleTap = activePointers.size === 1 && !dragMoved && Date.now() >= suppressClickUntil;
+        activePointers.delete(e.pointerId);
+
+        if (activePointers.size === 1) {
+          // Smooth transition from 2-finger pinch back to 1-finger pan without jumping
+          const remaining = [...activePointers.values()][0];
+          pointerDownPos = { x: remaining.x, y: remaining.y };
+          dragMoved = true;
+          suppressClickUntil = Date.now() + 300;
+        } else if (activePointers.size === 0) {
+          viewport.classList.remove('grabbing');
+          if (wasSingleTap && !e.target.closest('.node-group') && !e.target.closest('.svg-pill-btn') && !e.target.closest('.edge-marriage-cross')) {
+            highlightedMarriageId = null;
+            selectedGenFilter = null;
+            if (viewMode === 'tree') {
+              renderTreeLegend(layoutResult ? layoutResult.maxGen : 4);
+              applyHighlightStates();
+            }
+          }
+          pointerDownPos = null;
+          dragMoved = false;
+        }
+      }
+
+      window.addEventListener('pointerup', handlePointerRelease);
+      window.addEventListener('pointercancel', handlePointerRelease);
+      window.addEventListener('blur', () => {
+        activePointers.clear();
+        pointerDownPos = null;
+        dragMoved = false;
+        viewport.classList.remove('grabbing');
+      });
+
+      // Prevent native browser pinch-zoom inside Visual Tree viewport on mobile browsers
+      viewport.addEventListener('touchstart', (e) => {
+        if (viewMode === 'tree' && e.touches.length >= 2) e.preventDefault();
+      }, { passive: false });
+      viewport.addEventListener('touchmove', (e) => {
+        if (viewMode === 'tree') e.preventDefault();
+      }, { passive: false });
+
+      // Smooth Google Maps-style mouse wheel + laptop touchpad pinch zoom
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) dy *= 16;
+        else if (e.deltaMode === 2) dy *= 400;
+        if (Math.abs(dy) < 0.001) return;
+
+        // Trackpad pinch sets e.ctrlKey = true with small continuous deltas; mouse wheel uses larger ticks
+        const sensitivity = e.ctrlKey ? 0.011 : 0.0014;
+        const rawFactor = Math.exp(-dy * sensitivity);
+        const factor = Math.max(0.75, Math.min(1.33, rawFactor));
+
+        const rect = viewport.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        zoomAndPanAt(zoom * factor, mx, my);
+      }, { passive: false });
+
+      // Safari macOS / iOS GestureEvent pinch support
+      viewport.addEventListener('gesturestart', (e) => {
+        if (viewMode !== 'tree') return;
+        e.preventDefault();
+        lastGestureScale = e.scale || 1;
+        const rect = viewport.getBoundingClientRect();
+        gestureOrigin = {
+          x: (e.clientX || (rect.left + rect.width / 2)) - rect.left,
+          y: (e.clientY || (rect.top + rect.height / 2)) - rect.top
+        };
+      }, { passive: false });
+      viewport.addEventListener('gesturechange', (e) => {
+        if (viewMode !== 'tree') return;
+        e.preventDefault();
+        const scale = e.scale || 1;
+        if (lastGestureScale > 0) {
+          const ratio = scale / lastGestureScale;
+          lastGestureScale = scale;
+          zoomAndPanAt(zoom * ratio, gestureOrigin.x, gestureOrigin.y);
+        }
+      }, { passive: false });
+      viewport.addEventListener('gestureend', (e) => {
+        if (viewMode === 'tree') e.preventDefault();
+        lastGestureScale = 1;
+      }, { passive: false });
+
+      // ============================================================
+      // 3. SELECTION, INSPECTOR DRAWER & VISUAL EDITOR
+      // ============================================================
+      function selectNode(nodeId, openPanel = true) {
+        selectedNodeId = nodeId;
+        highlightedMarriageId = null;
+        showSummaryBanner(nodeId);
+        if (viewMode === 'tree') renderTree();
+        if (openPanel || editMode) {
+          activeTab = 'person';
+          openDrawer('person');
+        }
+      }
+
+      function openDrawer(tab) {
+        if (tab) activeTab = tab;
+        drawer.classList.add('open');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === activeTab));
+        renderDrawerContent();
+      }
+
+      function renderDrawerContent() {
+        drawerBody.innerHTML = '';
+
+        if (activeTab === 'marriages') {
+          drawerTitle.textContent = '5 Cross-Branch Marriages';
+          (familyData.marriageLinks || []).forEach(ml => {
+            const card = document.createElement('div');
+            card.className = 'link-card';
+            card.innerHTML = `<strong>${escapeHtml(ml.title)}</strong><span>${escapeHtml(ml.description || '')}</span>`;
+            card.addEventListener('click', () => {
+              if (viewMode === 'guide') jumpToGuideNode(ml.to);
+              else focusMarriageInTree(ml.id);
+            });
+            if (editMode) {
+              const delBtn = document.createElement('button');
+              delBtn.className = 'btn btn-sm danger';
+              delBtn.style.marginTop = '8px';
+              delBtn.textContent = 'Remove Link';
+              delBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                familyData.marriageLinks = familyData.marriageLinks.filter(x => x.id !== ml.id);
+                saveDraft();
+                refreshActiveView();
+                renderDrawerContent();
+                showToast('Marriage link removed');
+              });
+              card.appendChild(delBtn);
+            }
+            drawerBody.appendChild(card);
+          });
+          return;
+        }
+
+        if (activeTab === 'confirm') {
+          drawerTitle.textContent = 'Information to Confirm';
+          (familyData.confirmations || []).forEach((c, idx) => {
+            const card = document.createElement('div');
+            card.className = 'card-box';
+            card.innerHTML = `
+              <div class="row-between">
+                <span class="chip amber">${escapeHtml(c.branch)}</span>
+                ${editMode ? `<button class="btn btn-sm danger">Mark Resolved</button>` : ''}
+              </div>
+              <div style="font-size:12.5px;line-height:1.45">${escapeHtml(c.item)}</div>
+            `;
+            if (editMode) {
+              card.querySelector('button').addEventListener('click', () => {
+                familyData.confirmations.splice(idx, 1);
+                saveDraft();
+                renderDrawerContent();
+                showToast('Marked resolved');
+              });
+            }
+            drawerBody.appendChild(card);
+          });
+          if ((familyData.confirmations || []).length === 0) {
+            drawerBody.innerHTML = '<div style="color:#64748b;font-size:13px">All confirmation items resolved!</div>';
+          }
+          return;
+        }
+
+        // Person tab
+        const node = byId(selectedNodeId || 'rajaiah');
+        if (!node) return;
+        drawerTitle.textContent = node.name;
+        const pal = getPalette(node.gen);
+        const parentInfo = findParentInfo(node.id);
+
+        if (!editMode) {
+          const summary = document.createElement('div');
+          summary.className = 'card-box';
+          summary.innerHTML = `
+            <div class="row-between">
+              <span class="chip" style="background:${pal.bg};color:${pal.text};border:1px solid ${pal.border}">Generation ${node.gen}</span>
+              <span class="chip">${node.gender === 'M' ? 'Male' : node.gender === 'F' ? 'Female' : 'Unspecified'}</span>
+            </div>
+            <div style="font-size:16px;font-weight:800">${escapeHtml(node.name)}</div>
+            ${parentInfo ? `<div style="font-size:12px;color:#475569">Parents: <strong>${escapeHtml(parentInfo.parent.name)}</strong>${parentInfo.marriage.spouseName ? ` &amp; ${escapeHtml(parentInfo.marriage.spouseName)}` : ''}</div>` : ''}
+            ${node.notes ? `<div style="font-size:12px;color:#475569">Note: ${escapeHtml(node.notes)}</div>` : ''}
+          `;
+          drawerBody.appendChild(summary);
+
+          (node.marriages || []).forEach((m, idx) => {
+            const mCard = document.createElement('div');
+            mCard.className = 'card-box';
+            const kids = (m.children || []).map(cid => byId(cid)).filter(Boolean);
+            mCard.innerHTML = `
+              <div style="font-size:12px;font-weight:800;color:#475569">${escapeHtml(m.spouseLabel || (node.marriages.length > 1 ? `Marriage ${idx + 1}` : 'Family'))}</div>
+              ${m.spouseName ? `<div style="font-size:13.5px;font-weight:700">💍 ${escapeHtml(m.spouseName)}</div>` : ''}
+              <div style="font-size:12px;color:#64748b">Children (${kids.length}):</div>
+            `;
+            if (kids.length > 0) {
+              const list = document.createElement('div');
+              list.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+              kids.forEach(c => {
+                const b = document.createElement('button');
+                b.className = 'btn btn-sm';
+                b.textContent = c.name;
+                b.addEventListener('click', () => {
+                  selectNode(c.id, true);
+                  if (viewMode === 'guide') jumpToGuideNode(c.id);
+                  else centerOnNode(c.id);
+                });
+                list.appendChild(b);
+              });
+              mCard.appendChild(list);
+            }
+            drawerBody.appendChild(mCard);
+          });
+
+          const hint = document.createElement('button');
+          hint.className = 'btn primary';
+          hint.textContent = 'Switch to Edit Mode to Modify';
+          hint.addEventListener('click', () => toggleEditMode(true));
+          drawerBody.appendChild(hint);
+          return;
+        }
+
+        // Edit Mode Form
+        const form = document.createElement('div');
+        form.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
+        form.innerHTML = `
+          <div class="field"><label>Primary Name</label><input id="ed-name" type="text" value="${escapeAttr(node.name)}" /></div>
+          <div class="field">
+            <label>Gender</label>
+            <select id="ed-gender">
+              <option value="M" ${node.gender === 'M' ? 'selected' : ''}>Male</option>
+              <option value="F" ${node.gender === 'F' ? 'selected' : ''}>Female</option>
+              <option value="U" ${node.gender === 'U' ? 'selected' : ''}>Unspecified</option>
+            </select>
+          </div>
+          <div class="field"><label>Notes / Village / Status</label><input id="ed-notes" type="text" value="${escapeAttr(node.notes || '')}" /></div>
+          <button id="ed-save-person" class="btn primary">Save Member Changes</button>
+        `;
+        drawerBody.appendChild(form);
+
+        form.querySelector('#ed-save-person').addEventListener('click', () => {
+          node.name = form.querySelector('#ed-name').value.trim() || 'Unnamed';
+          node.gender = form.querySelector('#ed-gender').value;
+          node.notes = form.querySelector('#ed-notes').value.trim();
+          saveDraft();
+          refreshActiveView();
+          renderDrawerContent();
+          showSummaryBanner(node.id);
+          showToast('Saved changes');
+        });
+
+        (node.marriages || []).forEach((m, idx) => {
+          const mc = document.createElement('div');
+          mc.className = 'card-box';
+          mc.innerHTML = `
+            <strong style="font-size:12.5px">Marriage ${idx + 1} (${(m.children || []).length} children)</strong>
+            <div class="field"><label>Spouse Role (Wife / Husband / 1st Wife)</label><input class="ed-sp-label" type="text" value="${escapeAttr(m.spouseLabel || (node.gender === 'F' ? 'Husband' : 'Wife'))}" /></div>
+            <div class="field"><label>Spouse Name</label><input class="ed-sp-name" type="text" value="${escapeAttr(m.spouseName || '')}" /></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-sm ed-save-m">Save Spouse</button>
+              <button class="btn btn-sm primary ed-add-child">+ Add Child</button>
+            </div>
+          `;
+          mc.querySelector('.ed-save-m').addEventListener('click', () => {
+            m.spouseLabel = mc.querySelector('.ed-sp-label').value.trim();
+            m.spouseName = mc.querySelector('.ed-sp-name').value.trim();
+            saveDraft();
+            refreshActiveView();
+            renderDrawerContent();
+            showToast('Updated spouse');
+          });
+          mc.querySelector('.ed-add-child').addEventListener('click', () => addChildPrompt(node, m));
+          drawerBody.appendChild(mc);
+        });
+
+        const addActions = document.createElement('div');
+        addActions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
+        const addMarriageBtn = document.createElement('button');
+        addMarriageBtn.className = 'btn btn-sm';
+        addMarriageBtn.textContent = (node.marriages || []).length === 0 ? '+ Add Spouse / Children' : '+ Add 2nd Marriage';
+        addMarriageBtn.addEventListener('click', () => {
+          node.marriages = node.marriages || [];
+          const idx = node.marriages.length + 1;
+          node.marriages.push({
+            id: `m_${node.id}_${Date.now()}`,
+            spouseName: 'Unnamed',
+            spouseLabel: idx === 1 ? (node.gender === 'F' ? 'Husband' : 'Wife') : `${idx}nd Wife`,
+            children: []
+          });
+          saveDraft();
+          refreshActiveView();
+          renderDrawerContent();
+        });
+        addActions.appendChild(addMarriageBtn);
+
+        if (node.id !== 'rajaiah' && node.id !== 'venkataiah') {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'btn btn-sm danger';
+          delBtn.textContent = 'Delete Member';
+          delBtn.addEventListener('click', () => deleteSubtree(node.id));
+          addActions.appendChild(delBtn);
+        }
+        drawerBody.appendChild(addActions);
+      }
+
+      function addChildPrompt(parentNode, marriage) {
+        const hasRontala = parentNode.name.toLowerCase().includes('rontala') && parentNode.gender === 'M';
+        const name = prompt(`Add child to ${parentNode.name}:`, 'Unnamed');
+        if (name === null) return;
+        const cleanName = name.trim() || 'Unnamed';
+        const gIn = prompt('Gender? Enter M (Male), F (Female), or U (Unspecified):', 'U');
+        const g = (gIn || 'U').trim().toUpperCase();
+        const gender = ['M', 'F', 'U'].includes(g) ? g : 'U';
+        let finalName = cleanName;
+        if (hasRontala && cleanName.toLowerCase() !== 'unnamed' && !cleanName.toLowerCase().includes('rontala') && gender !== 'U') {
+          if (confirm(`Add "Rontala" surname -> "${cleanName} Rontala"?`)) finalName = `${cleanName} Rontala`;
+        }
+        const newId = `node_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+        familyData.nodes.push({ id: newId, name: finalName, gender, gen: (parentNode.gen || 0) + 1, notes: '', marriages: [] });
+        marriage.children = marriage.children || [];
+        marriage.children.push(newId);
+        guideExpanded.add(marriage.id);
+        treeExpanded.add(marriage.id);
+        saveDraft();
+        refreshActiveView();
+        selectNode(newId, true);
+        showToast(`Added ${finalName}`);
+      }
+
+      function deleteSubtree(nodeId) {
+        const target = byId(nodeId);
+        if (!target || !confirm(`Delete "${target.name}" and any descendants beneath them?`)) return;
+        const toDelete = new Set();
+        function collect(id) {
+          toDelete.add(id);
+          const n = byId(id);
+          if (n) (n.marriages || []).forEach(m => (m.children || []).forEach(collect));
+        }
+        collect(nodeId);
+        familyData.nodes = familyData.nodes.filter(n => !toDelete.has(n.id));
+        familyData.nodes.forEach(n => (n.marriages || []).forEach(m => {
+          m.children = (m.children || []).filter(cid => !toDelete.has(cid));
+        }));
+        familyData.marriageLinks = (familyData.marriageLinks || []).filter(ml => !toDelete.has(ml.from) && !toDelete.has(ml.to));
+        selectedNodeId = 'rajaiah';
+        saveDraft();
+        refreshActiveView();
+        renderDrawerContent();
+        showToast('Member deleted');
+      }
+
+      function showAddMarriageForm() {
+        openDrawer('marriages');
+        const box = document.createElement('div');
+        box.className = 'card-box';
+        const options = familyData.nodes.slice().sort((a, b) => a.name.localeCompare(b.name))
+          .map(n => `<option value="${escapeAttr(n.id)}">${escapeHtml(n.name)} (Gen ${n.gen})</option>`).join('');
+        box.innerHTML = `
+          <strong style="font-size:13px">New Cross-Branch Marriage Link</strong>
+          <div class="field"><label>From Member (birth branch)</label><select id="ml-from">${options}</select></div>
+          <div class="field"><label>To Member (married branch)</label><select id="ml-to">${options}</select></div>
+          <div class="field"><label>Description</label><input id="ml-desc" type="text" placeholder="e.g. Daughter of X married son of Y"/></div>
+          <button id="ml-create" class="btn primary">Add Marriage Link</button>
+        `;
+        drawerBody.prepend(box);
+        box.querySelector('#ml-create').addEventListener('click', () => {
+          const fromId = box.querySelector('#ml-from').value;
+          const toId = box.querySelector('#ml-to').value;
+          if (fromId === toId) { alert('Pick two different members.'); return; }
+          const a = byId(fromId), b = byId(toId);
+          familyData.marriageLinks.push({
+            id: `ml_${Date.now()}`,
+            from: fromId,
+            to: toId,
+            title: `${a.name} ↔ ${b.name}`,
+            description: box.querySelector('#ml-desc').value.trim()
+          });
+          saveDraft();
+          refreshActiveView();
+          renderDrawerContent();
+          showToast('Added marriage link');
+        });
+      }
+
+      // Exports
+      function downloadUpdatedHtml() {
+        const clone = document.documentElement.cloneNode(true);
+        ['edges-layer', 'marriages-layer', 'nodes-layer', 'legend-bar', 'drawer-body', 'search-dropdown', 'guide-tree-root', 'guide-gen-legend'].forEach(cid => {
+          const el = clone.querySelector('#' + cid);
+          if (el) el.innerHTML = '';
+        });
+        clone.querySelector('#pan-zoom-layer')?.removeAttribute('transform');
+        clone.querySelector('#drawer')?.classList.remove('open');
+        clone.querySelector('#edit-ribbon')?.classList.remove('open');
+        clone.querySelector('#summary-banner')?.classList.remove('open');
+        clone.querySelector('#btn-edit-mode')?.classList.remove('active');
+        clone.querySelector('#toast')?.classList.remove('show');
+        clone.querySelector('#mode-tree-btn')?.classList.add('active');
+        clone.querySelector('#mode-guide-btn')?.classList.remove('active');
+        const body = clone.querySelector('body');
+        if (body) body.className = 'mode-tree';
+        const dataScript = clone.querySelector('#family-data');
+        if (dataScript) {
+          dataScript.textContent = '\n' + JSON.stringify(familyData, null, 2).replace(/<\/script>/gi, '<\\/script>') + '\n  ';
+        }
+        triggerDownload('index.html', '<!DOCTYPE html>\n' + clone.outerHTML, 'text/html;charset=utf-8');
+        showToast('Downloaded updated index.html!');
+      }
+
+      function exportCsv() {
+        const headers = ['id', 'generation', 'name', 'gender', 'parent_id', 'parent_name', 'marriage_branch', 'spouse_name', 'cross_branch_links', 'notes'];
+        const rows = [headers];
+        familyData.nodes.forEach(n => {
+          const pInfo = findParentInfo(n.id);
+          const spouses = (n.marriages || []).map(m => m.spouseName).filter(Boolean).join(' | ');
+          const links = (familyData.marriageLinks || []).filter(ml => ml.from === n.id || ml.to === n.id).map(ml => ml.title).join(' ; ');
+          rows.push([
+            n.id, `Gen ${n.gen}`, n.name, n.gender,
+            pInfo ? pInfo.parent.id : '', pInfo ? pInfo.parent.name : '',
+            pInfo ? (pInfo.marriage.spouseName || pInfo.marriage.spouseLabel || '') : '',
+            spouses, links, n.notes || ''
+          ]);
+        });
+        const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        triggerDownload('rontala-family-tree.csv', csv, 'text/csv;charset=utf-8');
+        showToast('Exported CSV');
+      }
+
+      function triggerDownload(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // View Switching
+      function switchMode(mode) {
+        viewMode = mode;
+        document.body.classList.toggle('mode-guide', mode === 'guide');
+        document.body.classList.toggle('mode-tree', mode === 'tree');
+        document.getElementById('mode-guide-btn').classList.toggle('active', mode === 'guide');
+        document.getElementById('mode-tree-btn').classList.toggle('active', mode === 'tree');
+        if (mode === 'guide') {
+          renderGuide();
+        } else {
+          renderTree();
+          fitToScreen();
+        }
+      }
+
+      function refreshActiveView() {
+        if (viewMode === 'guide') renderGuide();
+        else renderTree();
+      }
+
+      function toggleEditMode(forceState) {
+        editMode = typeof forceState === 'boolean' ? forceState : !editMode;
+        document.getElementById('btn-edit-mode').classList.toggle('active', editMode);
+        editRibbon.classList.toggle('open', editMode);
+        document.body.classList.toggle('has-edit-ribbon', editMode);
+        refreshActiveView();
+        if (drawer.classList.contains('open')) renderDrawerContent();
+        showToast(editMode ? 'Edit Mode ON' : 'Read-Only View');
+      }
+
+      // Wire events
+      document.getElementById('mode-guide-btn').addEventListener('click', () => switchMode('guide'));
+      document.getElementById('mode-tree-btn').addEventListener('click', () => switchMode('tree'));
+
+      document.querySelectorAll('.pillar-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          guideBranch = btn.getAttribute('data-branch');
+          document.querySelectorAll('.pillar-btn').forEach(b => b.classList.toggle('active', b === btn));
+          if (guideBranch === 'old') guideExpanded.add('m_rajaiah_1');
+          if (guideBranch === 'new') guideExpanded.add('m_rajaiah_2');
+          if (guideBranch === 'venk') guideExpanded.add('m_venkataiah_1');
+          renderGuide();
+        });
+      });
+
+      document.getElementById('btn-guide-expand-all').addEventListener('click', () => {
+        familyData.nodes.forEach(n => (n.marriages || []).forEach(m => { if ((m.children || []).length) guideExpanded.add(m.id); }));
+        renderGuide();
+      });
+      document.getElementById('btn-guide-collapse-all').addEventListener('click', () => {
+        guideExpanded = new Set(['m_rajaiah_1', 'm_rajaiah_2', 'm_venkataiah_1']);
+        renderGuide();
+      });
+
+      document.getElementById('btn-toggle-finder').addEventListener('click', () => {
+        const b = document.getElementById('rel-finder-body');
+        b.style.display = b.style.display === 'none' ? 'block' : 'none';
+      });
+      document.getElementById('btn-find-rel').addEventListener('click', findRelationshipPath);
+
+      document.getElementById('btn-expand-all').addEventListener('click', () => {
+        const allMarriageIds = [];
+        familyData.nodes.forEach(n => (n.marriages || []).forEach(m => { if ((m.children || []).length > 0) allMarriageIds.push(m.id); }));
+        const allExpanded = allMarriageIds.every(mid => treeExpanded.has(mid));
+        if (allExpanded) treeExpanded = new Set(['m_rajaiah_1', 'm_rajaiah_2', 'm_venkataiah_1']);
+        else allMarriageIds.forEach(mid => treeExpanded.add(mid));
+        renderTree();
+        fitToScreen();
+      });
+      document.getElementById('btn-marriages').addEventListener('click', () => {
+        showMarriageLinks = !showMarriageLinks;
+        highlightedMarriageId = null;
+        renderTree();
+      });
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        zoomAndPanAt(zoom * 1.18, viewport.clientWidth / 2, viewport.clientHeight / 2);
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        zoomAndPanAt(zoom * 0.85, viewport.clientWidth / 2, viewport.clientHeight / 2);
+      });
+      document.getElementById('btn-fit').addEventListener('click', fitToScreen);
+
+      document.getElementById('btn-info').addEventListener('click', () => openDrawer('marriages'));
+      document.getElementById('btn-close-drawer').addEventListener('click', () => drawer.classList.remove('open'));
+      document.getElementById('btn-edit-mode').addEventListener('click', () => toggleEditMode());
+      document.getElementById('btn-add-marriage-link').addEventListener('click', showAddMarriageForm);
+      document.getElementById('btn-download-html').addEventListener('click', downloadUpdatedHtml);
+      document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        triggerDownload('rontala-family-tree.json', JSON.stringify(familyData, null, 2), 'application/json');
+      });
+      document.getElementById('btn-import-json').addEventListener('click', () => document.getElementById('file-import').click());
+      document.getElementById('file-import').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !Array.isArray(parsed.nodes)) throw new Error('Invalid JSON');
+            familyData = parsed;
+            saveDraft();
+            refreshActiveView();
+            showToast('Imported JSON');
+          } catch (err) { alert('Invalid JSON: ' + err.message); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('btn-reset-data').addEventListener('click', () => {
+        if (!confirm('Reset browser draft back to the original embedded family data?')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        familyData = JSON.parse(JSON.stringify(embeddedData));
+        selectedNodeId = null;
+        refreshActiveView();
+        if (drawer.classList.contains('open')) renderDrawerContent();
+        showToast('Draft reset');
+      });
+
+      document.getElementById('btn-summary-details').addEventListener('click', () => openDrawer('person'));
+      document.getElementById('btn-summary-close').addEventListener('click', () => summaryBanner.classList.remove('open'));
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => openDrawer(btn.getAttribute('data-tab')));
+      });
+
+      // Live Search
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        searchDropdown.innerHTML = '';
+        if (!q) { searchDropdown.classList.remove('open'); return; }
+        const matches = familyData.nodes.filter(n => {
+          const sp = (n.marriages || []).map(m => m.spouseName || '').join(' ').toLowerCase();
+          return n.name.toLowerCase().includes(q) || sp.includes(q) || (n.notes || '').toLowerCase().includes(q);
+        }).slice(0, 14);
+
+        if (matches.length === 0) {
+          searchDropdown.innerHTML = '<div class="search-item"><span>No matching member found</span></div>';
+        } else {
+          matches.forEach(m => {
+            const pInfo = findParentInfo(m.id);
+            const sp = (m.marriages || []).map(x => x.spouseName).filter(Boolean).join(', ');
+            const item = document.createElement('div');
+            item.className = 'search-item';
+            item.innerHTML = `<strong>${escapeHtml(m.name)}</strong><span>Gen ${m.gen}${sp ? ` · Spouse: ${escapeHtml(sp)}` : ''}${pInfo ? ` · Child of: ${escapeHtml(pInfo.parent.name)}` : ''}</span>`;
+            item.addEventListener('click', () => {
+              searchDropdown.classList.remove('open');
+              selectedNodeId = m.id;
+              showSummaryBanner(m.id);
+              if (viewMode === 'guide') jumpToGuideNode(m.id);
+              else centerOnNode(m.id);
+            });
+            searchDropdown.appendChild(item);
+          });
+        }
+        searchDropdown.classList.add('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-wrap')) searchDropdown.classList.remove('open');
+      });
+
+      // Support ?edit=1 in URL
+      if (new URLSearchParams(window.location.search).get('edit') === '1') {
+        toggleEditMode(true);
+      }
+
+      // Initialize (open in Visual Tree Diagram by default)
+      switchMode('tree');
+      window.addEventListener('resize', () => { if (viewMode === 'tree') applyTransform(); });
+    })();
+  </script>
+</body>
+</html>
